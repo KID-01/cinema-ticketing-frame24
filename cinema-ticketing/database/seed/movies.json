@@ -1,0 +1,413 @@
+{
+    "meta":  {
+                 "title":  "FRAME 24 影片种子数据（绝区零录像带）",
+                 "source":  {
+                                "site":  "绝区零 绳网情报站",
+                                "channel":  "游戏图鉴 / 录像带",
+                                "url":  "https://baike.mihoyo.com/zzz/wiki/channel/map/2/92?mhy_presentation_style=fullscreen",
+                                "detailApi":  "https://act-api-takumi-static.mihoyo.com/hoyowiki/zzz/wapi/entry_page?entry_page_id={id}\u0026lang=zh-cn"
+                            },
+                 "count":  38,
+                 "genres":  [
+                                "幻想",
+                                "冒险",
+                                "亲情",
+                                "广告",
+                                "悲剧",
+                                "动作",
+                                "喜剧",
+                                "怀旧",
+                                "悬疑",
+                                "时尚",
+                                "都市",
+                                "爱情",
+                                "纪实",
+                                "访谈",
+                                "惊悚",
+                                "灾难"
+                            ],
+                 "notice":  "影片名、海报、简介均为游戏《绝区零》内虚构影视作品资料，版权归米哈游所有，仅用于课程设计学习演示，不作商业用途。"
+             },
+    "movies":  [
+                   {
+                       "id":  642,
+                       "title":  "下班神话",
+                       "genre":  "幻想",
+                       "poster":  "posters/642.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/27/72220812/76c81275092713914c2d280d40b582a2_4295791844772708386.png",
+                       "synopsis":  "讲述了一个无厘头的上班族身处一个名叫奥林匹斯的黑心公司，因为总是没法按时下班决定反抗，于是与「团建女神雅典娜」、「加班健身狂阿瑞斯」、「通宵开会赫尔墨斯」等神明展开了战斗。",
+                       "description":  "讲述了一个无厘头的上班族身处一个名叫奥林匹斯的黑心公司，因为总是没法按时下班决定反抗，于是与「团建女神雅典娜」、「加班健身狂阿瑞斯」、「通宵开会赫尔墨斯」等神明展开了战斗。\n战斗的最终目的当然是——准时下班！",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/642/detail"
+                   },
+                   {
+                       "id":  641,
+                       "title":  "星徽骑士",
+                       "genre":  "冒险",
+                       "poster":  "posters/641.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/27/72220812/b3c3101e57139c6308dc45cca6dc2470_3657284355085892889.png",
+                       "synopsis":  "那场流星雨过后，都市失去了往日的和平。目的不明的邪恶怪人出现，使人类陷入了巨大的危机。与此同时，怪人们的天敌···「星徽骑士」登场了！",
+                       "description":  "那场流星雨过后，都市失去了往日的和平。目的不明的邪恶怪人出现，使人类陷入了巨大的危机。与此同时，怪人们的天敌···「星徽骑士」登场了！\n人气超高的特摄剧，大结局达到了11.8%的收视率。最初的目标观众群体是儿童，却因为出色的怪人设定和耍酷的台词收获了大量青年观众粉丝。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/641/detail"
+                   },
+                   {
+                       "id":  628,
+                       "title":  "卡尔一家",
+                       "genre":  "亲情",
+                       "poster":  "posters/628.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/23/76099754/58cfa63464f1c9916925b4db19a9172f_8370824954239739525.png",
+                       "synopsis":  "故事以卡尔一家为主角，描绘了生活中所经历的酸甜苦辣，从踏上社会到初为父母，从孩子出生到步入校园。一切看起来平常琐碎又温馨感人…哦不，感布。",
+                       "description":  "故事以卡尔一家为主角，描绘了生活中所经历的酸甜苦辣，从踏上社会到初为父母，从孩子出生到步入校园。一切看起来平常琐碎又温馨感人…哦不，感布。\n十分独特的家庭情景喜剧，因为剧中的演员全是邦布。剧组特别定制了许多型号尺寸不同的邦布，使得每一季的卡尔一家看上去都「长大」了一些，其独特的搞笑风格吸引了大量观众，深受孩子们的喜爱。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/628/detail"
+                   },
+                   {
+                       "id":  627,
+                       "title":  "盗洞奇兵",
+                       "genre":  "冒险",
+                       "poster":  "posters/627.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/23/76099754/262a10e58fec9dbc4210a50725831bdb_6875827848230582755.png",
+                       "synopsis":  "落魄的前王牌空洞调查员，在机缘巧合下深入各个空洞探险，夺回失落的旧文明「秘宝」的故事。",
+                       "description":  "落魄的前王牌空洞调查员，在机缘巧合下深入各个空洞探险，夺回失落的旧文明「秘宝」的故事。\n第四部好评热映中。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/627/detail"
+                   },
+                   {
+                       "id":  626,
+                       "title":  "黑色唱机",
+                       "genre":  "广告",
+                       "poster":  "posters/626.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/23/76099754/5800fbf4a6529315a681add8fadc8113_6608214728806982375.png",
+                       "synopsis":  "歌曲自动轮播台。",
+                       "description":  "歌曲自动轮播台。\n支付一定的费用还可以点播自己喜欢的歌曲。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/626/detail"
+                   },
+                   {
+                       "id":  625,
+                       "title":  "黑纸童话",
+                       "genre":  "悲剧",
+                       "poster":  "posters/625.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/23/76099754/2a3b8df70d68271088b02cd26dec6ec9_768565496909441679.png",
+                       "synopsis":  "根据各种著名童话所改编糅合的舞台剧，以黑暗风格的氛围和故事发展为特点。一夜之间，大人们全都消失不见，世界全部变成了纸片的样子。小女孩格琳为了寻找大人踏上了冒险的旅途。",
+                       "description":  "根据各种著名童话所改编糅合的舞台剧，以黑暗风格的氛围和故事发展为特点。一夜之间，大人们全都消失不见，世界全部变成了纸片的样子。小女孩格琳为了寻找大人踏上了冒险的旅途。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/625/detail"
+                   },
+                   {
+                       "id":  624,
+                       "title":  "最终之拳",
+                       "genre":  "动作",
+                       "poster":  "posters/624.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/23/76099754/66bae85b241fdd203e1bc494ec789627_741595429640296716.png",
+                       "synopsis":  "一对不幸的恋人遭遇车祸，双双被截肢。为了鼓励女友走出阴霾，也为了支付高额的医疗费，男人装上机械腿，报名参加了地下拳击赛。",
+                       "description":  "一对不幸的恋人遭遇车祸，双双被截肢。为了鼓励女友走出阴霾，也为了支付高额的医疗费，男人装上机械腿，报名参加了地下拳击赛。\n拳击与机械的一次激烈碰撞，拳拳到肉的激烈比赛令观众大呼过瘾。本片对于爱情的刻画没有花费太多篇幅，但当叱咤赛场的铁汉向恋人流露出唯一的柔情时，这简而短的画面显得弥足珍贵。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/624/detail"
+                   },
+                   {
+                       "id":  623,
+                       "title":  "真相不止一个",
+                       "genre":  "喜剧",
+                       "poster":  "posters/623.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/22/76099754/21545dc552172996e4dad3246db5a413_3174944549383669987.png",
+                       "synopsis":  "一名落魄的侦探，在收养了好友的孩子后破案率与涉案率都在同步提升，每次自己想到真相后就会莫名失去意识，醒来时案子已被侦破，但结论和自己原本设想并不一样。",
+                       "description":  "一名落魄的侦探，在收养了好友的孩子后破案率与涉案率都在同步提升，每次自己想到真相后就会莫名失去意识，醒来时案子已被侦破，但结论和自己原本设想并不一样。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/623/detail"
+                   },
+                   {
+                       "id":  622,
+                       "title":  "铅黄都市",
+                       "genre":  "怀旧",
+                       "poster":  "posters/622.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/22/76099754/332751457207d22f1b3b31e185a6b3b8_1666944903108983252.png",
+                       "synopsis":  "一群盗洞客受到委托调查神秘空洞，却不知这是一个复仇者所设下的陷阱。在伪造的空洞中，盗洞客们攻击着以为是以骸的亲人，偿还他们曾经犯下的罪行。",
+                       "description":  "一群盗洞客受到委托调查神秘空洞，却不知这是一个复仇者所设下的陷阱。在伪造的空洞中，盗洞客们攻击着以为是以骸的亲人，偿还他们曾经犯下的罪行。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/622/detail"
+                   },
+                   {
+                       "id":  621,
+                       "title":  "无限玩家",
+                       "genre":  "悬疑",
+                       "poster":  "posters/621.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/22/76099754/c93c38b87b4c2d586c98ced6167753de_2613713650602055420.png",
+                       "synopsis":  "一群玩家受邀连入新型的VR游戏中进行游玩，却发现自己其实是上层游戏中的NPC，当他们想要向上层发起反击时，那里的玩家又发觉自己是更上层游戏中的NPC…",
+                       "description":  "一群玩家受邀连入新型的VR游戏中进行游玩，却发现自己其实是上层游戏中的NPC，当他们想要向上层发起反击时，那里的玩家又发觉自己是更上层游戏中的NPC…\n与同类影片不同，「无限玩家」的故事线并非朝「主角证明自己不是NPC」的方向推进，而是反过来，「各种迹象坐实主角是NPC」，甚至受邀进入游戏这件事都可能是「 事先设计好的剧情 」。随着上层游戏的真相被层层揭露，身处底层的主角处境并没有好转，反而越来越危险。压力累积贯穿全剧，直至最后关头，真相层层反转，伏笔一口气全部揭示时令观众大呼过瘾。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/621/detail"
+                   },
+                   {
+                       "id":  593,
+                       "title":  "最佳出价",
+                       "genre":  "时尚",
+                       "poster":  "posters/593.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/16/72220812/c021f4a5c4b85794a6ff1e6bd964c9a5_3590866986617497456.png",
+                       "synopsis":  "电视购物栏目。不论有用的还是没用的，任何商品都可能出现在节目里，只有想不到没有买不到。",
+                       "description":  "电视购物栏目。不论有用的还是没用的，任何商品都可能出现在节目里，只有想不到没有买不到。\n卖点是每种商品都会由主持人（的助手）现场演示。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/593/detail"
+                   },
+                   {
+                       "id":  589,
+                       "title":  "黄昏广场",
+                       "genre":  "都市",
+                       "poster":  "posters/589.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/16/72220812/73a52e9bd07b7b53ed375f0c84f6c64b_6341572352647454785.png",
+                       "synopsis":  "以新艾利都最近发生的大事为轴，邀请高人气演员、特种工作者、学者、企业家以及普通市民一起交流谈话，抒发各自观点的节目。",
+                       "description":  "以新艾利都最近发生的大事为轴，邀请高人气演员、特种工作者、学者、企业家以及普通市民一起交流谈话，抒发各自观点的节目。\n八成的概率会发展成骂战，另有两成概率会直接在现场大打出手。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/589/detail"
+                   },
+                   {
+                       "id":  588,
+                       "title":  "最后一次飞行",
+                       "genre":  "爱情",
+                       "poster":  "posters/588.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/16/72220812/2091e7d21d8ff727fa34a60970d419f1_880131136156952085.png",
+                       "synopsis":  "根据旧文明时期的录像资料拍摄的一部影片，讲述了一名特技飞行员乔瑟夫为了向未婚妻艾琳达示好，采用了高难度飞行姿势，却最终因为意外而身亡。未婚妻只要戴上婚戒，就能够穿越回当天早晨，阻止这场惨剧的发生。然而，冥冥中似乎有某种力量，一次次将未婚夫乔瑟夫推向死亡。更令艾琳达惊恐的是，她每次能够回溯的时间节点，似乎在一次次后退。",
+                       "description":  "根据旧文明时期的录像资料拍摄的一部影片，讲述了一名特技飞行员乔瑟夫为了向未婚妻艾琳达示好，采用了高难度飞行姿势，却最终因为意外而身亡。未婚妻只要戴上婚戒，就能够穿越回当天早晨，阻止这场惨剧的发生。然而，冥冥中似乎有某种力量，一次次将未婚夫乔瑟夫推向死亡。更令艾琳达惊恐的是，她每次能够回溯的时间节点，似乎在一次次后退。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/588/detail"
+                   },
+                   {
+                       "id":  586,
+                       "title":  "吾本如斯",
+                       "genre":  "纪实",
+                       "poster":  "posters/586.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/16/72220812/934eb96b587fdb313f7a22c59f83edcb_7584243358521548403.png",
+                       "synopsis":  "汇集了旧文明时期的各类影音文字信息，以纪录片的形式向观众们展示那个时期的世界风貌与人文生活。曾被新艾利都内某企业牵头以「展示不存在的美好幻象，弱化市民安全意识。」为由举报而遭到封禁，后来在大量拥趸的抗议下重开。",
+                       "description":  "汇集了旧文明时期的各类影音文字信息，以纪录片的形式向观众们展示那个时期的世界风貌与人文生活。曾被新艾利都内某企业牵头以「展示不存在的美好幻象，弱化市民安全意识。」为由举报而遭到封禁，后来在大量拥趸的抗议下重开。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/586/detail"
+                   },
+                   {
+                       "id":  585,
+                       "title":  "星徽骑士（特别篇）",
+                       "genre":  "动作",
+                       "poster":  "posters/585.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/16/72220812/b3c3101e57139c6308dc45cca6dc2470_9071487231973557204.png",
+                       "synopsis":  "那场流星雨过后，都市失去了往日的和平。目的不明的邪恶怪人出现，使人类陷入了巨大的危机。与此同时，怪人们的天敌···「星徽骑士」登场了！",
+                       "description":  "那场流星雨过后，都市失去了往日的和平。目的不明的邪恶怪人出现，使人类陷入了巨大的危机。与此同时，怪人们的天敌···「星徽骑士」登场了！\n数量极少的录制版本，因为制作失误而保留了10秒未公开的镜头，被粉丝奉为「传说中的特别版」或者「星徽骑士的完全体」。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/585/detail"
+                   },
+                   {
+                       "id":  584,
+                       "title":  "空洞茶会",
+                       "genre":  "访谈",
+                       "poster":  "posters/584.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/16/72220812/37b066cb20c80e91b89ddca3547cce4b_1279592079664361195.png",
+                       "synopsis":  "访谈对话类节目，通常会邀请一些知名的空洞调查员或评论家，来说说空洞里遭遇的奇闻异事。",
+                       "description":  "访谈对话类节目，通常会邀请一些知名的空洞调查员或评论家，来说说空洞里遭遇的奇闻异事。\n事情的真实性不重要，重要的是观众爱听。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/584/detail"
+                   },
+                   {
+                       "id":  583,
+                       "title":  "波特山",
+                       "genre":  "惊悚",
+                       "poster":  "posters/583.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/16/72220812/70a949e4f2ae4b7d339a5ca5b44ea04e_8264966900633789596.png",
+                       "synopsis":  "根据真实事件改编。一群年轻冒险者进入禁行的波特山，在其中遭遇了机械怪物「伐木工」的故事。",
+                       "description":  "根据真实事件改编。一群年轻冒险者进入禁行的波特山，在其中遭遇了机械怪物「伐木工」的故事。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/583/detail"
+                   },
+                   {
+                       "id":  631,
+                       "title":  "次元枪神",
+                       "genre":  "时尚",
+                       "poster":  "posters/631.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/23/76099754/3f9bc43690af2a8f6eb11cf70e365965_2564914201865122153.png",
+                       "synopsis":  "没人知道他的姓名，业界都称他为「次元枪神」。他射出的子弹绝无躲避或阻挡的可能——因为那是由以太构成的。",
+                       "description":  "没人知道他的姓名，业界都称他为「次元枪神」。他射出的子弹绝无躲避或阻挡的可能——因为那是由以太构成的。\n以狙击手为题材的动作电影，将以太技术的概念与狙击手进行了极度夸张的融合。在影片最后的决战部分，冷酷的男主角「在2000米外对空洞中心的以骸之王进行狙杀」这一桥段成为了当时的热门话题，以至于制作方发出声明称这只是夸张的虚构剧情，请不要与现实中空洞调查员的工作混淆。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/631/detail"
+                   },
+                   {
+                       "id":  633,
+                       "title":  "械尸狂潮",
+                       "genre":  "惊悚",
+                       "poster":  "posters/633.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/23/76099754/7853e5298bbafdc76af4a9889f74b6af_9152301923093579737.png",
+                       "synopsis":  "网络上出现了传播性极强的神秘病毒，最先被感染的是城市里的服务型机器人，随着传播的扩大，任何有自主行动能力的电子设备都受到感染，甚至波及到邦布和义体改造人。被感染的目标会失控且具有攻击性，被称为「械尸」人们为了生存，走上了逃离都市与抵抗「械尸」之路…",
+                       "description":  "网络上出现了传播性极强的神秘病毒，最先被感染的是城市里的服务型机器人，随着传播的扩大，任何有自主行动能力的电子设备都受到感染，甚至波及到邦布和义体改造人。被感染的目标会失控且具有攻击性，被称为「械尸」人们为了生存，走上了逃离都市与抵抗「械尸」之路…\n影片的一大亮点是尽量降低特效的使用，选择使用大量精密编程的机械来配合实景演出，达到了震撼观众的真实效果。而这些看上去极度真实的失控机械，从某种程度唤起了观众心中的某种「恐惧」。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/633/detail"
+                   },
+                   {
+                       "id":  592,
+                       "title":  "荣光的守护者",
+                       "genre":  "访谈",
+                       "poster":  "posters/592.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/16/72220812/1ab4c315a8c0817708d3962103fc9ba5_7828134907291740304.png",
+                       "synopsis":  "访谈类节目，与身处不同职能岗位的空洞调查团队成员对话，听他们讲述空洞探索各类趣事。因美化粉饰调查员的英雄事迹，使得孩子过早萌生了进入空洞的想法，电视台遭到一些家长的投诉，但最后不了了之。",
+                       "description":  "访谈类节目，与身处不同职能岗位的空洞调查团队成员对话，听他们讲述空洞探索各类趣事。因美化粉饰调查员的英雄事迹，使得孩子过早萌生了进入空洞的想法，电视台遭到一些家长的投诉，但最后不了了之。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/592/detail"
+                   },
+                   {
+                       "id":  591,
+                       "title":  "速度与亲情",
+                       "genre":  "动作",
+                       "poster":  "posters/591.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/16/72220812/f0e905e5d75c1e73957d2e6dd658c89f_2768194954564741223.png",
+                       "synopsis":  "讲述了年迈的空洞调查员某天突然收到了一份银行转寄而来的信，寄信人是他的儿子，可问题是军队的人告诉他，他的儿子早在多年前的一次对空洞镇压行动中失踪了。老调查员决定重新挖掘真相。",
+                       "description":  "讲述了年迈的空洞调查员某天突然收到了一份银行转寄而来的信，寄信人是他的儿子，可问题是军队的人告诉他，他的儿子早在多年前的一次对空洞镇压行动中失踪了。老调查员决定重新挖掘真相。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/591/detail"
+                   },
+                   {
+                       "id":  590,
+                       "title":  "消失的电梯",
+                       "genre":  "悬疑",
+                       "poster":  "posters/590.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/16/72220812/b3c89bbd1fc576565536eab3623f5a14_8923417590416747331.png",
+                       "synopsis":  "造访公司大楼的客人接二连三消失，加班的保安察觉到异样···一部古怪的电梯，一段捏造的监控，牵扯出幕后的操纵者以及两桩惊天绑架案。",
+                       "description":  "造访公司大楼的客人接二连三消失，加班的保安察觉到异样···一部古怪的电梯，一段捏造的监控，牵扯出幕后的操纵者以及两桩惊天绑架案。\n影片的取景几乎全部在公司大楼内完成，却因取景角度、电梯、不存在的楼层等元素，使观众不会感到视觉疲劳。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/590/detail"
+                   },
+                   {
+                       "id":  573,
+                       "title":  "永不谢幕",
+                       "genre":  "悲剧",
+                       "poster":  "posters/573.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/15/72220812/724d6c360027476e5473f6179caab4b7_8873320905136468122.png",
+                       "synopsis":  "艾瑞丽在7岁那年因孤儿院的拆除而失去归宿。在外漂流20年后，艾瑞丽成为了舞剧院的首席演员。她回想起了孤儿院时代大家创作表演的歌舞剧，凭借记忆对其进行了重新改编和演绎，想要以此唤回曾经的玩伴们。",
+                       "description":  "艾瑞丽在7岁那年因孤儿院的拆除而失去归宿。在外漂流20年后，艾瑞丽成为了舞剧院的首席演员。她回想起了孤儿院时代大家创作表演的歌舞剧，凭借记忆对其进行了重新改编和演绎，想要以此唤回曾经的玩伴们。\n温馨又趣味的音乐片，艾瑞丽通过编曲的方法，找回一段段记忆。用巧妙的联系将音乐融入剧情之中而不显得突兀，拼凑出完整的故事和儿时玩伴肖像，体现出了极高的配乐及叙事水平。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/573/detail"
+                   },
+                   {
+                       "id":  571,
+                       "title":  "小身材大危机",
+                       "genre":  "喜剧",
+                       "poster":  "posters/571.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/15/72220812/0879c16990979dded355127281fadbdb_3457341717641075042.png",
+                       "synopsis":  "鲍勃一觉醒来发现自己变成了躺在废弃站点里的破旧邦布。为了找回自己的身体，鲍勃踏上了啼笑皆非的冒险之旅。",
+                       "description":  "鲍勃一觉醒来发现自己变成了躺在废弃站点里的破旧邦布。为了找回自己的身体，鲍勃踏上了啼笑皆非的冒险之旅。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/571/detail"
+                   },
+                   {
+                       "id":  569,
+                       "title":  "骸兽之城",
+                       "genre":  "灾难",
+                       "poster":  "posters/569.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/15/72220812/1275e6395c379b9c223a5c0ecf5c4a3d_2148106940072937175.png",
+                       "synopsis":  "100年后的新艾利都，人类已经掌握了彻底操控以骸的技术力量。空洞不再是灾难的降临地，而是拥有源源不断的资源与战斗力量的乐土。各方势力在其中发展壮大，抓捕、使役强大的以骸来争夺都市的霸权。",
+                       "description":  "100年后的新艾利都，人类已经掌握了彻底操控以骸的技术力量。空洞不再是灾难的降临地，而是拥有源源不断的资源与战斗力量的乐土。各方势力在其中发展壮大，抓捕、使役强大的以骸来争夺都市的霸权。\n剧情与特效都诚意满满的大片，受到广大观众的好评（除了空洞调查协会）。片中各方势力的结盟、策略、勾心斗角也是一大看点，使之脱离了通常此类影片一条线打到底的单调故事走向。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/569/detail"
+                   },
+                   {
+                       "id":  566,
+                       "title":  "我们需要你",
+                       "genre":  "广告",
+                       "poster":  "posters/566.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/15/72220812/fa4202d6dccfcd94e525f41c420dc311_2307825842297796023.png",
+                       "synopsis":  "通用招聘广告。一段定时放映的招聘广告时段。只要支付费用，任何公司，机构实体，合法派系都可以发布招募广告，征求人力资源。",
+                       "description":  "通用招聘广告。一段定时放映的招聘广告时段。只要支付费用，任何公司，机构实体，合法派系都可以发布招募广告，征求人力资源。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/566/detail"
+                   },
+                   {
+                       "id":  565,
+                       "title":  "7710和他的猫",
+                       "genre":  "冒险",
+                       "poster":  "posters/565.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/15/72220812/8d23ff815cfb1bda30013a0da3040e86_3892674376431464399.png",
+                       "synopsis":  "根据真实事件改编。被调查员遗弃在空洞内的邦布：IGC-7710，因为误解了主人的命令，将空洞中遇到的流浪猫识别为救援目标，最后一布一猫安全离开空洞并找到了主人。",
+                       "description":  "根据真实事件改编。被调查员遗弃在空洞内的邦布：IGC-7710，因为误解了主人的命令，将空洞中遇到的流浪猫识别为救援目标，最后一布一猫安全离开空洞并找到了主人。\n影片中的7710和流浪猫凯蒂获得了完美的结局，永远和主人生活在一起，但现实却不尽人意。流浪猫找到了愿意领养它的好心人，而7710则被作为「瑕疵品」进行了处理：抹除记录，简化编程，重新组装为普通的社会服务型邦布。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/565/detail"
+                   },
+                   {
+                       "id":  564,
+                       "title":  "邦布知道！",
+                       "genre":  "纪实",
+                       "poster":  "posters/564.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/15/72220812/d74001a4018dc6746f01291e8c309ef7_8134907518050218633.png",
+                       "synopsis":  "以广受好评的邦布形象为载体，在娱乐表演中教育孩子们关于空洞避灾相关情报的节目。",
+                       "description":  "以广受好评的邦布形象为载体，在娱乐表演中教育孩子们关于空洞避灾相关情报的节目。\n现场状况百出，但总能被主持人用奇妙的理由给圆回来。有不少人认为，这些「状况」也是节目台本的一部分。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/564/detail"
+                   },
+                   {
+                       "id":  563,
+                       "title":  "噢~甜心",
+                       "genre":  "爱情",
+                       "poster":  "posters/563.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/15/72220812/f3213bf7a0efbba2049e5ddf4a9f0675_31294771560249676.png",
+                       "synopsis":  "讲述一名失忆的美丽女郎：莫妮卡在一个陌生都市发生的种种故事。大胆的演出桥段使之人气颇高。",
+                       "description":  "讲述一名失忆的美丽女郎：莫妮卡在一个陌生都市发生的种种故事。大胆的演出桥段使之人气颇高。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/563/detail"
+                   },
+                   {
+                       "id":  572,
+                       "title":  "虚无",
+                       "genre":  "怀旧",
+                       "poster":  "posters/572.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/15/72220812/71dea6fa3e2fa1084ad82a0ea8c17af0_2652952328249260644.png",
+                       "synopsis":  "根据旧文明时期的影像资料拍摄的空想作品。一名科学家发现了空洞危害爆发的可能，在向各方警告无果后尝试独立应对灾难，由于力量实在薄弱，最终未能阻止灾难的降临···",
+                       "description":  "根据旧文明时期的影像资料拍摄的空想作品。一名科学家发现了空洞危害爆发的可能，在向各方警告无果后尝试独立应对灾难，由于力量实在薄弱，最终未能阻止灾难的降临···",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/572/detail"
+                   },
+                   {
+                       "id":  570,
+                       "title":  "咖啡伴侣",
+                       "genre":  "喜剧",
+                       "poster":  "posters/570.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/15/72220812/bfd77071edd57899f1d8025b1b882285_7257231652209579764.png",
+                       "synopsis":  "仅仅一杯咖啡的功夫，美丽的女客人安吉丽娜与名叫洛普先生的咖啡机坠入了爱河，这是一段⋯再普通不过的爱情故事。",
+                       "description":  "仅仅一杯咖啡的功夫，美丽的女客人安吉丽娜与名叫洛普先生的咖啡机坠入了爱河，这是一段⋯再普通不过的爱情故事。\n非常成功的小成本电影。小小的咖啡店就是影片里所出现的全部场景了。\n丰富的镜头语言和发生在店里的各种巧妙情节，使观众的观影体验妙趣横生，完全不觉得疲劳。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/570/detail"
+                   },
+                   {
+                       "id":  568,
+                       "title":  "第一杯土",
+                       "genre":  "纪实",
+                       "poster":  "posters/568.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/15/72220812/75c543e7fbaf83a89018af46b93fdf1d_8305114467063912635.png",
+                       "synopsis":  "讲述艾利都的建城家族——梅弗劳尔家族克服千难万险最终建立艾利都的传记片。上映前一天，制片方临时把片名中的一个字改为了「杯」，具体原因无人知晓，有传言说是梅弗劳尔家族亲自提出的要求。",
+                       "description":  "讲述艾利都的建城家族——梅弗劳尔家族克服千难万险最终建立艾利都的传记片。上映前一天，制片方临时把片名中的一个字改为了「杯」，具体原因无人知晓，有传言说是梅弗劳尔家族亲自提出的要求。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/568/detail"
+                   },
+                   {
+                       "id":  567,
+                       "title":  "十万次心跳",
+                       "genre":  "亲情",
+                       "poster":  "posters/567.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/15/72220812/4f41e8d8a8774bcfa7c2e83b2b884eb2_5212500230529420185.png",
+                       "synopsis":  "一名罹患先天性心脏病的孩子不幸坠入空洞中，他的母亲不顾空洞调查员的劝阻强行进入空洞中想要拯救自己的孩子。她所能依靠的线索，只有监控孩子心脏起搏器运行状态的手机程序，追随每一声模拟心跳寻找他的位置···",
+                       "description":  "一名罹患先天性心脏病的孩子不幸坠入空洞中，他的母亲不顾空洞调查员的劝阻强行进入空洞中想要拯救自己的孩子。她所能依靠的线索，只有监控孩子心脏起搏器运行状态的手机程序，追随每一声模拟心跳寻找他的位置···",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/567/detail"
+                   },
+                   {
+                       "id":  562,
+                       "title":  "侵袭：次时代",
+                       "genre":  "动作",
+                       "poster":  "posters/562.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/15/72220812/f1ef9f583892bd4bde50d4d71384b6ba_9204788278230685207.png",
+                       "synopsis":  "讲述了一座幸存者都市内出现了一种特殊的空洞，该空洞内出现的以骸可以在非空洞环境里生存，这些可怕的怪物迈出空洞巢穴，开始进入都市···",
+                       "description":  "讲述了一座幸存者都市内出现了一种特殊的空洞，该空洞内出现的以骸可以在非空洞环境里生存，这些可怕的怪物迈出空洞巢穴，开始进入都市···",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/562/detail"
+                   },
+                   {
+                       "id":  632,
+                       "title":  "以太绮梦",
+                       "genre":  "悬疑",
+                       "poster":  "posters/632.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/23/76099754/10299fe27997b2240135e1928f2aab17_3951011752983532772.png",
+                       "synopsis":  "一名绳匠感染了未知的电子病毒，逐渐分不清现实世界与虚拟网络，最后陷入了长期「沉睡」。在睡梦中，她身处光怪陆离的电子以太世界，在重重冒险中寻找电子病毒的真相。",
+                       "description":  "一名绳匠感染了未知的电子病毒，逐渐分不清现实世界与虚拟网络，最后陷入了长期「沉睡」。在睡梦中，她身处光怪陆离的电子以太世界，在重重冒险中寻找电子病毒的真相。\n少见的以绳匠为主角的影片，梦境中的场景特意使用了老式动画片的风格，一方面便于观众区分梦境与现实，一方面也为影片增加了一种遥远而独特的幻想氛围。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/632/detail"
+                   },
+                   {
+                       "id":  561,
+                       "title":  "大空洞",
+                       "genre":  "惊悚",
+                       "poster":  "posters/561.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/15/72220812/fd10784cb442193898b86769aa60cdc1_5205383700823134278.png",
+                       "synopsis":  "讲述某个幸存者都市的实习空洞调查员主人公在上岗的第一天就遭遇了巨大危机：都市里突然爆发了一个预判尺度会吞没整个都市的大空洞⋯",
+                       "description":  "讲述某个幸存者都市的实习空洞调查员主人公在上岗的第一天就遭遇了巨大危机：都市里突然爆发了一个预判尺度会吞没整个都市的大空洞⋯",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/561/detail"
+                   },
+                   {
+                       "id":  574,
+                       "title":  "丽都导览",
+                       "genre":  "都市",
+                       "poster":  "posters/574.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/15/72220812/d54b2cc71ca3a6856a3b2f298e5ff80b_1320175372374884222.png",
+                       "synopsis":  "向全市民或新到的流浪者、幸存者介绍新艾利都各个区域，如何在新艾利都生存及如何融入这里的生活的栏目。",
+                       "description":  "向全市民或新到的流浪者、幸存者介绍新艾利都各个区域，如何在新艾利都生存及如何融入这里的生活的栏目。\n带点公益性质。不知为何主持人每一期都不一样。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/574/detail"
+                   },
+                   {
+                       "id":  575,
+                       "title":  "不可触碰",
+                       "genre":  "幻想",
+                       "poster":  "posters/575.png",
+                       "posterUrl":  "https://act-upload.mihoyo.com/nap-obc-indep/2024/07/15/72220812/9fdbfbc0f7501a8e85cc4f73eda435ce_2949407473204176588.png",
+                       "synopsis":  "来自星球之外的生命突然造访，却没有带来预想中的冲突：这些外星生命行动迟缓，思智低下。负责调查的萨米埃博士发现，它们具有非常特别的能力——触碰。触碰过任何东西后，它们便能随之进行模仿、变化。萨米埃博士带领的调查组开启了新的研究方案，尝试将这些外星生命转化为人类可控的「工具」甚至「资源」。而调查组不知道的是，外星生命来到这颗星球接触过的第一个目标，正是萨米埃博士本人。",
+                       "description":  "来自星球之外的生命突然造访，却没有带来预想中的冲突：这些外星生命行动迟缓，思智低下。负责调查的萨米埃博士发现，它们具有非常特别的能力——触碰。触碰过任何东西后，它们便能随之进行模仿、变化。萨米埃博士带领的调查组开启了新的研究方案，尝试将这些外星生命转化为人类可控的「工具」甚至「资源」。而调查组不知道的是，外星生命来到这颗星球接触过的第一个目标，正是萨米埃博士本人。\n虽没有被打上悬疑片的标签，却被称作很少有人能一遍看懂的幻想题材影片。当博士的身份被揭晓时，观众对外星生物的恐惧逐渐转变为了「从一开始就没有人类？」的疑惑。",
+                       "sourceUrl":  "https://baike.mihoyo.com/zzz/wiki/content/575/detail"
+                   }
+               ]
+}
