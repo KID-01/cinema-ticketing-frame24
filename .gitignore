@@ -1,6 +1,13 @@
 # 课程设计提交材料（含真实姓名/学号等）仅保存在本地与私有仓库，不进入公开仓库
 2课程设计提交材料-学生/
 
+# 依赖、本地运行数据库、打包归档与临时截图
+node_modules/
+*.sqlite*
+_archive/
+*.zip
+cinema-ticketing/tests/screens/
+
 # 系统与临时文件
 .DS_Store
 Thumbs.db

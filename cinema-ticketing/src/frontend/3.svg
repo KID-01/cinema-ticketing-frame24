@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="《夏日过载》概念海报">
+                <defs>
+                  <linearGradient id="p3sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#ffe15a"/>
+                    <stop offset="0.7" stop-color="#ffd23f"/>
+                    <stop offset="1" stop-color="#ffc22e"/>
+                  </linearGradient>
+                  <linearGradient id="p3sea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#2bd4e6"/>
+                    <stop offset="1" stop-color="#1196b3"/>
+                  </linearGradient>
+                  <pattern id="p3dots" width="10" height="10" patternUnits="userSpaceOnUse">
+                    <circle cx="3" cy="3" r="1.7" fill="#ff5c8a" opacity="0.34"/>
+                  </pattern>
+                </defs>
+                <rect width="300" height="400" fill="url(#p3sky)"/>
+                <rect x="0" y="0" width="300" height="200" fill="url(#p3dots)"/>
+                <rect x="-40" y="226" width="400" height="34" fill="#ff5c8a" transform="rotate(-8 150 243)"/>
+                <circle cx="196" cy="132" r="74" fill="#ff5c8a" stroke="#12203a" stroke-width="4"/>
+                <circle cx="196" cy="132" r="88" fill="none" stroke="#12203a" stroke-width="1.5" stroke-dasharray="5 7" opacity="0.55"/>
+                <path d="M128 144q18 42 68 24" fill="none" stroke="#12203a" stroke-width="4" stroke-linecap="round"/>
+                <g fill="#12203a">
+                  <rect x="154" y="106" width="40" height="30" rx="10"/>
+                  <rect x="200" y="106" width="40" height="30" rx="10"/>
+                  <rect x="190" y="114" width="14" height="7" rx="3"/>
+                </g>
+                <g stroke="#d6ff3f" stroke-width="4" stroke-linecap="round">
+                  <line x1="162" y1="112" x2="170" y2="130"/>
+                  <line x1="174" y1="112" x2="182" y2="130"/>
+                  <line x1="208" y1="112" x2="216" y2="130"/>
+                  <line x1="220" y1="112" x2="228" y2="130"/>
+                </g>
+                <g stroke="#f2f0e6" stroke-width="3" stroke-linecap="round" opacity="0.9">
+                  <line x1="34" y1="92" x2="72" y2="92"/>
+                  <line x1="44" y1="108" x2="66" y2="108"/>
+                  <line x1="24" y1="124" x2="54" y2="124"/>
+                </g>
+                <path d="M0 292q36-22 74-4t74-6 76 4 76-8v122H0Z" fill="url(#p3sea)" stroke="#12203a" stroke-width="3"/>
+                <path d="M0 330q40-20 80-2t80-6 80 6 60-4v76H0Z" fill="#12203a"/>
+                <g fill="none" stroke="#f2f0e6" stroke-width="2.5" stroke-linecap="round" opacity="0.75">
+                  <path d="M24 312q20-10 40-2"/>
+                  <path d="M196 308q18-8 36-2"/>
+                  <path d="M104 340q22-9 44-2"/>
+                </g>
+                <g fill="#d6ff3f">
+                  <circle cx="48" cy="356" r="4"/><circle cx="214" cy="352" r="3"/><circle cx="172" cy="374" r="2.5"/>
+                </g>
+                <text x="20" y="338" font-family="Bahnschrift, Impact, Arial Narrow, sans-serif" font-weight="800" font-style="italic" font-size="48" fill="#ffe15a">SUMMER</text>
+                <g transform="translate(104,378) skewX(-8)">
+                  <text font-family="Bahnschrift, Impact, Arial Narrow, sans-serif" font-weight="800" font-style="italic" font-size="35" fill="#f2f0e6">OVERDRIVE</text>
+                </g>
+                <text x="282" y="392" fill="#d6ff3f" text-anchor="end" font-family="Consolas, monospace" font-size="7.5" letter-spacing="1.4">104 MIN</text>
+              </svg>

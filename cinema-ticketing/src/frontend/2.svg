@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="《午夜放映室》概念海报">
+                <defs>
+                  <linearGradient id="p2sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#200a0a"/>
+                    <stop offset="0.6" stop-color="#120606"/>
+                    <stop offset="1" stop-color="#050404"/>
+                  </linearGradient>
+                  <linearGradient id="p2beam" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#ffd24a" stop-opacity="0.95"/>
+                    <stop offset="1" stop-color="#ff5c2b" stop-opacity="0"/>
+                  </linearGradient>
+                  <pattern id="p2dots" width="8" height="8" patternUnits="userSpaceOnUse">
+                    <circle cx="2" cy="2" r="1" fill="#ffd24a" opacity="0.12"/>
+                  </pattern>
+                </defs>
+                <rect width="300" height="400" fill="url(#p2sky)"/>
+                <rect width="300" height="400" fill="url(#p2dots)"/>
+                <polygon points="56,196 300,20 300,126" fill="url(#p2beam)" opacity="0.78"/>
+                <polygon points="56,196 300,58 300,98" fill="#ffe08a" opacity="0.55"/>
+                <g fill="#ffd24a" opacity="0.6">
+                  <circle cx="150" cy="112" r="1.6"/><circle cx="196" cy="76" r="1.2"/>
+                  <circle cx="232" cy="140" r="1.8"/><circle cx="124" cy="156" r="1.2"/>
+                  <circle cx="266" cy="88" r="1.4"/>
+                </g>
+                <g transform="translate(212,110)">
+                  <circle r="66" fill="#0d0808" stroke="#f2e9d8" stroke-width="5"/>
+                  <circle r="50" fill="none" stroke="#ff5c2b" stroke-width="1.5" stroke-dasharray="4 6"/>
+                  <g stroke="#f2e9d8" stroke-width="4">
+                    <line x1="0" y1="0" x2="0" y2="-32"/>
+                    <line x1="0" y1="0" x2="-30.4" y2="9.9"/>
+                    <line x1="0" y1="0" x2="-18.8" y2="25.9"/>
+                    <line x1="0" y1="0" x2="18.8" y2="25.9"/>
+                    <line x1="0" y1="0" x2="30.4" y2="9.9"/>
+                  </g>
+                  <g fill="#0d0808" stroke="#f2e9d8" stroke-width="4">
+                    <circle cx="0" cy="-32" r="10"/>
+                    <circle cx="-30.4" cy="9.9" r="10"/>
+                    <circle cx="-18.8" cy="25.9" r="10"/>
+                    <circle cx="18.8" cy="25.9" r="10"/>
+                    <circle cx="30.4" cy="9.9" r="10"/>
+                  </g>
+                  <circle r="10" fill="#ff5c2b" stroke="#0d0808" stroke-width="2"/>
+                </g>
+                <g transform="rotate(-4 52 196)">
+                  <rect x="30" y="186" width="40" height="28" rx="3" fill="#ff5c2b" stroke="#f2e9d8" stroke-width="2.5"/>
+                  <rect x="36" y="192" width="16" height="16" fill="#ffd24a"/>
+                  <circle cx="62" cy="200" r="7" fill="#0d0808" stroke="#f2e9d8" stroke-width="2"/>
+                </g>
+                <rect x="0" y="304" width="300" height="24" fill="#f2e9d8"/>
+                <g fill="#0d0808">
+                  <rect x="8" y="308" width="10" height="7"/><rect x="30" y="308" width="10" height="7"/>
+                  <rect x="52" y="308" width="10" height="7"/><rect x="74" y="308" width="10" height="7"/>
+                  <rect x="96" y="308" width="10" height="7"/><rect x="118" y="308" width="10" height="7"/>
+                  <rect x="140" y="308" width="10" height="7"/><rect x="162" y="308" width="10" height="7"/>
+                  <rect x="184" y="308" width="10" height="7"/><rect x="206" y="308" width="10" height="7"/>
+                  <rect x="228" y="308" width="10" height="7"/><rect x="250" y="308" width="10" height="7"/>
+                  <rect x="272" y="308" width="10" height="7"/>
+                  <rect x="8" y="317" width="10" height="7"/><rect x="30" y="317" width="10" height="7"/>
+                  <rect x="52" y="317" width="10" height="7"/><rect x="74" y="317" width="10" height="7"/>
+                  <rect x="96" y="317" width="10" height="7"/><rect x="118" y="317" width="10" height="7"/>
+                  <rect x="140" y="317" width="10" height="7"/><rect x="162" y="317" width="10" height="7"/>
+                  <rect x="184" y="317" width="10" height="7"/><rect x="206" y="317" width="10" height="7"/>
+                  <rect x="228" y="317" width="10" height="7"/><rect x="250" y="317" width="10" height="7"/>
+                  <rect x="272" y="317" width="10" height="7"/>
+                </g>
+                <g transform="translate(20,246) skewX(-8)">
+                  <text font-family="Bahnschrift, Impact, Arial Narrow, sans-serif" font-weight="800" font-style="italic" font-size="42" fill="#f2e9d8">MIDNIGHT</text>
+                </g>
+                <g transform="translate(118,292) skewX(-8)">
+                  <text font-family="Bahnschrift, Impact, Arial Narrow, sans-serif" font-weight="800" font-style="italic" font-size="42" fill="#ff5c2b">REEL</text>
+                </g>
+                <text x="282" y="368" fill="#f2e9d8" text-anchor="end" font-size="14" font-weight="700" letter-spacing="6">午夜放映室</text>
+                <text x="282" y="388" fill="#8e959c" text-anchor="end" font-family="Consolas, monospace" font-size="7.5" letter-spacing="1.4">DIR. LIN YAN · 112 MIN</text>
+              </svg>

@@ -1,0 +1,18 @@
+CREATE TABLE users(id INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL,salt TEXT,hash BLOB,role TEXT);
+CREATE TABLE sessions(token TEXT PRIMARY KEY,user INTEGER REFERENCES users,expires INTEGER);
+CREATE TABLE cinemas(id INTEGER PRIMARY KEY,name TEXT,address TEXT);
+CREATE TABLE halls(id INTEGER PRIMARY KEY,cinema INTEGER REFERENCES cinemas,name TEXT,UNIQUE(cinema,name));
+CREATE TABLE seats(id INTEGER PRIMARY KEY,hall INTEGER REFERENCES halls,label TEXT,UNIQUE(hall,label));
+CREATE TABLE movies(id INTEGER PRIMARY KEY,title TEXT,director TEXT,duration INTEGER CHECK(duration>0),intro TEXT);
+CREATE TABLE genres(id INTEGER PRIMARY KEY,name TEXT UNIQUE);
+CREATE TABLE movie_genres(movie INTEGER REFERENCES movies,genre INTEGER REFERENCES genres,PRIMARY KEY(movie,genre));
+CREATE TABLE screenings(id INTEGER PRIMARY KEY,movie INTEGER REFERENCES movies,hall INTEGER REFERENCES halls,start INTEGER,end INTEGER,price INTEGER CHECK(price>0));
+CREATE TABLE orders(id TEXT PRIMARY KEY,user INTEGER REFERENCES users,show INTEGER REFERENCES screenings,total INTEGER,state TEXT CHECK(state IN ('待支付','已支付','已取消','已退款')),created INTEGER,untilTime INTEGER,paid INTEGER,UNIQUE(id,show));
+CREATE TABLE screening_seats(show INTEGER REFERENCES screenings,seat INTEGER REFERENCES seats,state TEXT NOT NULL CHECK(state IN ('已锁定','已售','可售')),owner TEXT,untilTime INTEGER,PRIMARY KEY(show,seat),FOREIGN KEY(owner,show) REFERENCES orders(id,show));
+CREATE TABLE order_items(id INTEGER PRIMARY KEY,oid TEXT,show INTEGER,seat INTEGER,price INTEGER,UNIQUE(oid,seat),FOREIGN KEY(show,seat) REFERENCES screening_seats,FOREIGN KEY(oid,show) REFERENCES orders(id,show));
+CREATE TABLE tickets(id TEXT PRIMARY KEY,item INTEGER UNIQUE REFERENCES order_items,issued INTEGER,valid INTEGER);
+CREATE TABLE refunds(id TEXT PRIMARY KEY,oid TEXT UNIQUE REFERENCES orders,total INTEGER,created INTEGER);
+CREATE INDEX by_hall_time ON screenings(hall,start);
+CREATE INDEX by_user_date ON orders(user,created);
+CREATE INDEX by_expiry ON orders(state,untilTime);
+CREATE INDEX by_status ON screening_seats(show,state);

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="《空白帧》概念海报">
+                <defs>
+                  <pattern id="p4grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M20 0H0v20" fill="none" stroke="#101114" stroke-width="1" opacity="0.14"/>
+                  </pattern>
+                </defs>
+                <rect width="300" height="400" fill="#ece7da"/>
+                <rect width="300" height="400" fill="url(#p4grid)"/>
+                <rect x="12" y="12" width="276" height="376" fill="none" stroke="#101114" stroke-width="14"/>
+                <g fill="#101114">
+                  <rect x="12" y="42" width="12" height="14"/><rect x="12" y="72" width="12" height="14"/>
+                  <rect x="12" y="102" width="12" height="14"/><rect x="12" y="132" width="12" height="14"/>
+                  <rect x="12" y="162" width="12" height="14"/><rect x="12" y="192" width="12" height="14"/>
+                  <rect x="12" y="222" width="12" height="14"/><rect x="12" y="252" width="12" height="14"/>
+                  <rect x="12" y="282" width="12" height="14"/><rect x="12" y="312" width="12" height="14"/>
+                  <rect x="12" y="342" width="12" height="14"/>
+                  <rect x="276" y="42" width="12" height="14"/><rect x="276" y="72" width="12" height="14"/>
+                  <rect x="276" y="102" width="12" height="14"/><rect x="276" y="132" width="12" height="14"/>
+                  <rect x="276" y="162" width="12" height="14"/><rect x="276" y="192" width="12" height="14"/>
+                  <rect x="276" y="222" width="12" height="14"/><rect x="276" y="252" width="12" height="14"/>
+                  <rect x="276" y="282" width="12" height="14"/><rect x="276" y="312" width="12" height="14"/>
+                </g>
+                <g transform="rotate(-6 112 150)">
+                  <rect x="48" y="80" width="128" height="164" fill="#2b5cff"/>
+                  <rect x="48" y="80" width="128" height="164" fill="none" stroke="#101114" stroke-width="3"/>
+                  <line x1="48" y1="80" x2="176" y2="244" stroke="#101114" stroke-width="2" opacity="0.45"/>
+                  <line x1="176" y1="80" x2="48" y2="244" stroke="#101114" stroke-width="2" opacity="0.45"/>
+                </g>
+                <circle cx="212" cy="128" r="46" fill="#ff5c2b" stroke="#101114" stroke-width="3"/>
+                <circle cx="212" cy="128" r="16" fill="#ece7da" stroke="#101114" stroke-width="3"/>
+                <g transform="rotate(8 240 250)">
+                  <rect x="204" y="196" width="76" height="118" fill="#101114"/>
+                  <text x="242" y="264" text-anchor="middle" fill="#d6ff3f" font-family="Bahnschrift, Impact, sans-serif" font-weight="800" font-style="italic" font-size="44">24</text>
+                  <text x="242" y="284" text-anchor="middle" fill="#ece7da" font-family="Consolas, monospace" font-size="7.5" letter-spacing="2">FRAME</text>
+                </g>
+                <text x="28" y="330" fill="#101114" font-size="34" font-weight="900" letter-spacing="6">空白帧</text>
+                <text x="30" y="352" fill="#3a3a3a" font-family="Bahnschrift, Arial Narrow, sans-serif" font-size="15" letter-spacing="4">BLANK FRAME</text>
+                <g fill="#101114">
+                  <rect x="30" y="364" width="3" height="12"/><rect x="35" y="364" width="5" height="12"/>
+                  <rect x="42" y="364" width="2" height="12"/><rect x="46" y="364" width="6" height="12"/>
+                  <rect x="54" y="364" width="3" height="12"/><rect x="59" y="364" width="2" height="12"/>
+                  <rect x="63" y="364" width="5" height="12"/><rect x="70" y="364" width="3" height="12"/>
+                </g>
+              </svg>
