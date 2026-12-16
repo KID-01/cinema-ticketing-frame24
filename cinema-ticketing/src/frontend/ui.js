@@ -1,86 +1,507 @@
-const $=s=>document.querySelector(s),main=$('main')
-let data,selection=[],current,filters={},timer,stamp=0
-const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const time=t=>new Date(t+28800000).toISOString().slice(5,16).replace('T',' ')
-const date=t=>new Date(t+28800000).toISOString().slice(0,10)
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)]
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const money=x=>'¥'+(x/100).toFixed(2).replace(/\.00$/,'')
-const msg=t=>{clearTimeout(timer);$('#note').textContent=t;timer=setTimeout(()=>$('#note').textContent='',2500)}
+const yuan=x=>(x/100).toFixed(2).replace(/\.00$/,'')
+
+const MOVIE_META={
+ 1:{en:'NEON ECHO',rating:'9.4',flag:'本周热映 TOP 1'},
+ 2:{en:'MIDNIGHT REEL',rating:'9.1',flag:'22:00 午夜专场'},
+ 3:{en:'SUMMER OVERDRIVE',rating:'8.8',flag:'口碑佳作'},
+ 4:{en:'BLANK FRAME',rating:'8.6',flag:'限时点映'},
+}
+const PRICE_OPTIONS=[['','全部票价'],['0,3000','¥30 以下'],['3000,5000','¥30 - 49'],['5000,8000','¥50 - 79'],['8000,1000001','¥80 以上']]
+const STAFF=['影院店长','平台管理员']
+const MARQUEE_ITEMS=['NOW SHOWING','在线选座','实时余票','退票无忧','多厅可选','综合检索']
+const TIME_SLOTS=Array.from({length:30},(_,i)=>{const m=9*60+i*30;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')})
+const PAGE_SIZE=12
+
+const state={
+ all:{shows:[],movies:[],halls:[],cinemas:[],user:null,now:0},
+ filteredShows:[],
+ filters:{q:'',genre:'',date:'',price:'',hall:''},
+ currentShow:0,map:[],selection:[],orders:[],stats:[],allOrders:[],
+ page:1,totalPages:1,clockDelta:0,searchTimer:null,expiring:false,
+}
+
+const d8=t=>new Date(t+8*3600000)
+const dateKey=t=>d8(t).toISOString().slice(0,10)
+const dateShort=t=>{const d=d8(t);return String(d.getUTCMonth()+1).padStart(2,'0')+'.'+String(d.getUTCDate()).padStart(2,'0')}
+const timeOnly=t=>d8(t).toISOString().slice(11,16)
+const dateWeek=t=>'周'+'日一二三四五六'[d8(t).getUTCDay()]
+const dateTime=t=>dateShort(t)+' '+timeOnly(t)
+const fullDate=t=>dateShort(t)+' '+dateWeek(t)+' '+timeOnly(t)
+const serverNow=()=>Date.now()+state.clockDelta
+const poster=m=>m&&m.poster?m.poster:'/'+(m&&m.id>=1&&m.id<=4?m.id:4)+'.svg'
+const movieOf=id=>state.all.movies.find(m=>m.id===id)
+const movieMeta=m=>MOVIE_META[m.id]||{en:'NOW SHOWING',rating:'',flag:'新片上映'}
+const seatName=label=>label[0]+' 排 '+label.slice(1)+' 座'
+
 async function api(a,b={}){
- let r=await fetch('/api/'+a,{method:'POST',headers:{'Content-Type':'application/json','X-Session':sessionStorage.key24||''},body:JSON.stringify(b)}),v=await r.json()
- if(!r.ok)throw Error(v.error)
+ const r=await fetch('/api/'+a,{method:'POST',headers:{'Content-Type':'application/json','X-Session':sessionStorage.key24||''},body:JSON.stringify(b)})
+ let v={};try{v=await r.json()}catch{}
+ if(!r.ok)throw Error(v.error||'请求失败')
  return v
 }
-function opt(a){return a.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('')}
-function nav(){
- $('header').innerHTML='<strong>FRAME 24　<small>光帧影院</small></strong><button data-act="home">影片场次</button>'+(data.user?'<button data-act="orders">我的订单</button>'+(data.user.role==='店长'?'<button data-act="admin">排片管理</button>':'')+'<small>'+esc(data.user.name)+'</small><button data-act="logout">退出</button>':'<button class="lime" data-act="login">登录 / 注册</button>')
+
+let toastTimer
+function toast(msg,err=false){
+ const el=$('#note');clearTimeout(toastTimer)
+ el.textContent=msg;el.className='is-show'+(err?' is-error':'')
+ toastTimer=setTimeout(()=>el.className='',2800)
 }
-async function home(){
- current=null;data=await api('list');nav()
- main.innerHTML='<h1><i>01 /</i> 影片场次　<small>六分街 · RANDOM PLAY　 /　 选择场次进入座位图</small></h1><form id="filter" class="row card"><label>影片类型<select name="genre">'+opt([['','全部类型'],...[...new Set(data.movies.flatMap(m=>m.genre.split('、')))].map(t=>[t,t])])+'</select></label><label>放映日期<select name="date">'+opt([['','全部日期'],...[...new Set(data.shows.map(s=>date(s.start)))].map(t=>[t,t])])+'</select></label><label>票价区间<select name="price">'+opt([['','全部票价'],['0,3000','30 元以下'],['3000,5000','30 至不足 50 元'],['5000,8000','50 至不足 80 元'],['8000,1000001','80 元及以上']])+'</select></label><label>放映影厅<select name="hall">'+opt([['','全部影厅'],...data.halls.map(h=>[h.id,h.name])])+'</select></label><button class="lime">查询场次</button><button type="button" data-act="reset">重置</button></form><div class="grid"></div>'
- for(const n in filters)$('#filter').elements[n].value=filters[n]
- await results()
+
+function buildMarquee(){
+ const track=$('#marqueeTrack');if(!track)return
+ const viewport=track.parentElement.clientWidth||window.innerWidth||1200
+ track.innerHTML=''
+ const g=document.createElement('div');g.className='marquee-group';track.appendChild(g)
+ let i=0
+ do{const s=document.createElement('span');s.textContent=MARQUEE_ITEMS[i%MARQUEE_ITEMS.length];g.appendChild(s);i++}while(g.offsetWidth<Math.max(viewport,600)&&i<MARQUEE_ITEMS.length*40)
+ track.appendChild(g.cloneNode(true))
+ track.style.animationDuration=Math.max(16,Math.round(g.offsetWidth/70))+'s'
 }
-async function results(){
- filters=Object.fromEntries(new FormData($('#filter')))
- const [min,max]=filters.price?filters.price.split(',').map(Number):[0,1000001]
- const {shows,movies}=await api('list',{...filters,min,max,hall:+filters.hall})
- $('.grid').innerHTML=movies.map(m=>{
-  let a=shows.filter(s=>s.movie===m.id)
-  return a.length?'<article><img src="/'+(m.id<=4?m.id:4)+'.svg" alt=""><div class="pad"><h2>'+esc(m.title)+'</h2><small>'+esc(m.genre)+'　/　'+m.duration+' 分钟</small><p><b>'+money(Math.min(...a.map(s=>s.price)))+' 起</b>　<small>共 '+a.length+' 场</small></p>'+a.map(s=>'<button data-show="'+s.id+'" class="show"><span>'+time(s.start)+'</span><span>'+s.hall+' 厅</span><span>'+money(s.price)+'</span></button>').join('')+'</div></article>':''
- }).join('')||'<p>没有符合条件的场次，请调整筛选条件。</p>'
+let marqueeTimer
+window.addEventListener('resize',()=>{clearTimeout(marqueeTimer);marqueeTimer=setTimeout(buildMarquee,150)})
+
+async function loadBase(){
+ const d=await api('list',{})
+ state.all=d;state.clockDelta=d.now-Date.now()
 }
-async function pick(id){
- current=id;selection=[];data=await api('list');nav()
- let s=data.shows.find(s=>s.id===id)
- if(!s){await home();return msg('场次已停止销售')}
- let m=data.movies.find(m=>m.id===s.movie),a=await api('map',{show:id})
- main.innerHTML='<h1><i>02 /</i> 选座购票　<small>'+esc(m.title)+'　·　'+time(s.start)+'　·　'+s.hallName+'</small></h1><div class="layout"><div class="card"><div class="row"><strong>'+s.hallName+'</strong><b>余票 '+a.filter(x=>x.state==='可售').length+' / '+a.length+'</b></div><div class="screen" style="margin:22px auto 0;width:80%">银幕方向</div><div class="map">'+a.map((x,i)=>(i%10===5?'<span></span>':'')+'<button aria-label="'+x.label+'" title="'+x.state+'" class="seat '+(x.state==='已锁定'?'lock':'')+'" data-seat="'+x.seat+'" '+(x.state==='可售'?'':'disabled')+'>'+x.label+'</button>').join('')+'</div><p style="text-align:center">□ 可选　<b>■ 已选</b>　<span class="muted">■ 已售</span>　<span style="color:#efbb76">■ 锁定</span></p></div><aside class="card ticket"><small>FRAME 24　/　E-TICKET</small><h2 style="margin-top:15px">'+esc(m.title)+'</h2><p>'+time(s.start)+'<br>'+s.hallName+'　·　'+m.duration+' 分钟</p><hr><small>当前选择　/　单笔限购 6 张</small><p id="chosen">请选择座位</p><hr><p>成人票　'+money(s.price)+' × <span id="qty">0</span></p><p class="price">¥0</p><button class="lime wide" data-act="buy" disabled>确认选座，生成订单</button><p><small>提交后最多保留 5 分钟，请在开场前支付。开场前至少 30 分钟可整单退票。</small></p></aside></div>'
- main.querySelectorAll('.seat').forEach(btn=>btn.onclick=()=>{
-  if(selection.includes(+btn.dataset.seat))selection=selection.filter(i=>i!==+btn.dataset.seat)
-  else if(selection.length===6)return msg('每单最多 6 张')
-  else selection.push(+btn.dataset.seat)
-  btn.classList.toggle('lime');$('#chosen').textContent=a.filter(x=>selection.includes(x.seat)).map(x=>x.label).join('、')||'请选择座位'
-  $('#qty').textContent=selection.length;$('.price').textContent=money(s.price*selection.length);$('[data-act=buy]').disabled=!selection.length
+
+async function applyFilters(){
+ const p={min:0,max:1000001}
+ const f=state.filters
+ if(f.price){const [min,max]=f.price.split(',').map(Number);p.min=min;p.max=max}
+ if(f.genre)p.genre=f.genre
+ if(f.date)p.date=f.date
+ if(f.hall)p.hall=+f.hall
+ const d=await api('list',p)
+ state.all.movies=d.movies;state.all.halls=d.halls;state.all.cinemas=d.cinemas;state.all.user=d.user
+ state.clockDelta=d.now-Date.now()
+ let shows=d.shows
+ const q=f.q.trim().toLowerCase()
+ if(q)shows=shows.filter(s=>{
+  const m=movieOf(s.movie)||{}
+  return [m.title,m.director,m.genre,s.hallName,s.cinemaName].some(x=>String(x||'').toLowerCase().includes(q))
+ })
+ state.filteredShows=shows
+ const ids=new Set(shows.map(s=>s.id))
+ if(!ids.has(state.currentShow)){state.currentShow=shows.length?shows[0].id:0;state.selection=[]}
+ state.map=state.currentShow?await api('map',{show:state.currentShow}):[]
+ state.selection=state.selection.filter(id=>state.map.some(x=>x.seat===id&&x.state==='可售'))
+}
+
+async function refreshAll(){
+ await loadBase()
+ await applyFilters()
+ const u=state.all.user
+ if(u&&STAFF.includes(u.role)){
+  state.stats=await api('stats')
+  state.allOrders=u.role==='平台管理员'?await api('allorders'):[]
+ }else{state.stats=[];state.allOrders=[]}
+ state.orders=u?await api('orders'):[]
+ renderAll()
+}
+
+function renderAll(){
+ renderNav();renderHero();renderFilterChips();renderMovies();renderBooking();renderOrders();renderAdmin()
+}
+
+function renderNav(){
+ const u=state.all.user,staff=u&&STAFF.includes(u.role)
+ $('#siteNav').innerHTML='<a href="#movies" data-nav="movies"><span>01</span>影片检索</a><a href="#booking" data-nav="booking"><span>02</span>选座购票</a><a href="#orders" data-nav="orders"><span>03</span>我的订单</a>'+(staff?'<a href="#admin" data-nav="admin"><span>04</span>'+(u.role==='平台管理员'?'平台管理':'排片管理')+'</a>':'')
+ $('#headerAction').innerHTML=u
+  ?'<span class="user-chip"><svg><use href="#i-user"></use></svg>'+esc(u.name)+' · '+esc(u.role)+'</span><button class="header-cta ghost-cta" type="button" data-act="logout">退出</button>'
+  :'<button class="header-cta" type="button" data-act="login"><svg><use href="#i-user"></use></svg>登录 / 注册</button>'
+ setActiveNav(location.hash.replace('#','')||'movies')
+}
+function setActiveNav(key){$$('#siteNav a').forEach(a=>a.classList.toggle('is-active',a.dataset.nav===key))}
+
+function renderHero(){
+ const {movies,shows,halls}=state.all
+ $('#statMovies').textContent=String(movies.filter(m=>shows.some(s=>s.movie===m.id)).length).padStart(2,'0')
+ $('#statShows').textContent=String(shows.length).padStart(2,'0')
+ $('#statHalls').textContent=String(halls.length).padStart(2,'0')
+ $('#statRemaining').textContent=String(shows.reduce((n,s)=>n+s.remaining,0)).padStart(2,'0')
+ const next=[...shows].sort((a,b)=>a.start-b.start)[0]
+ const box=$('#heroNext')
+ if(next){
+  box.querySelector('.s-main').textContent=dateShort(next.start)+' / '+timeOnly(next.start)
+  box.querySelector('.s-sub').textContent=next.hallName+' · 余票 '+next.remaining
+  const m=movieOf(next.movie)
+  if(m){const known=MOVIE_META[m.id];$('.hero-poster img').src=poster(m);$('.sticker-rating b').textContent=known?known.rating:'NEW';$('.sticker-rating span').textContent=known?'观众评分 ★':'新片上映'}
+ }else{
+  box.querySelector('.s-main').textContent='-- / --:--'
+  box.querySelector('.s-sub').textContent='暂无在映场次'
+ }
+}
+
+function chipHtml(key,value,label){
+ return '<button type="button" class="chip'+(state.filters[key]===value?' is-active':'')+'" data-filter="'+key+'" data-value="'+esc(value)+'">'+esc(label)+'</button>'
+}
+function renderFilterChips(){
+ const {movies,halls,shows}=state.all
+ const playing=movies.filter(m=>shows.some(s=>s.movie===m.id))
+ const genres=[...new Set(playing.flatMap(m=>String(m.genre||'').split('、').filter(Boolean)))]
+ const dates=[...new Map(shows.slice().sort((a,b)=>a.start-b.start).map(s=>[dateKey(s.start),dateShort(s.start)+' '+dateWeek(s.start)])).entries()]
+ $('#filterGenres').innerHTML=chipHtml('genre','','全部')+genres.map(g=>chipHtml('genre',g,g)).join('')
+ $('#filterDates').innerHTML=chipHtml('date','','全部日期')+dates.map(([k,v])=>chipHtml('date',k,v)).join('')
+ $('#filterPrices').innerHTML=PRICE_OPTIONS.map(([v,t])=>chipHtml('price',v,t)).join('')
+ $('#filterHalls').innerHTML=chipHtml('hall','','全部影厅')+halls.map(h=>chipHtml('hall',String(h.id),h.name)).join('')
+ const input=$('#movieSearch');if(input.value!==state.filters.q)input.value=state.filters.q
+ const visibleMovies=movies.filter(m=>state.filteredShows.some(s=>s.movie===m.id)).length
+ $('#filterTotal').textContent=playing.length+' 部影片 / '+shows.length+' 个场次'
+ $('#filterResult').innerHTML='筛选结果：<b>'+visibleMovies+'</b> 部影片 · <b>'+state.filteredShows.length+'</b> 个场次'
+}
+
+function pageNumbers(total,cur){
+ if(total<=7)return Array.from({length:total},(_,i)=>i+1)
+ const nums=[...new Set([1,total,cur,cur-1,cur+1])].filter(n=>n>=1&&n<=total).sort((a,b)=>a-b)
+ const out=[];let prev=0
+ for(const n of nums){if(prev&&n-prev>1)out.push('...');out.push(n);prev=n}
+ return out
+}
+
+function renderPager(total,totalPages){
+ const el=$('#moviePager')
+ el.hidden=total===0
+ if(!total)return
+ const nums=pageNumbers(totalPages,state.page)
+ el.innerHTML='<span class="pager-info">共 <b>'+total+'</b> 部在映影片 · 每页 '+PAGE_SIZE+' 部 · 第 <b>'+state.page+'</b> / '+totalPages+' 页</span>'
+  +'<div class="pager-controls">'
+  +'<button type="button" class="pager-btn" data-page="'+(state.page-1)+'" '+(state.page<=1?'disabled':'')+'>← 上一页</button>'
+  +nums.map(n=>n==='...'?'<span class="pager-dots">…</span>':'<button type="button" class="pager-btn'+(n===state.page?' is-active':'')+'" data-page="'+n+'">'+n+'</button>').join('')
+  +'<button type="button" class="pager-btn" data-page="'+(state.page+1)+'" '+(state.page>=totalPages?'disabled':'')+'>下一页 →</button>'
+  +'</div>'
+}
+
+function renderMovies(){
+ const groups=state.all.movies.map(m=>({m,shows:state.filteredShows.filter(s=>s.movie===m.id).sort((a,b)=>a.start-b.start)})).filter(x=>x.shows.length)
+ const totalPages=Math.max(1,Math.ceil(groups.length/PAGE_SIZE))
+ state.totalPages=totalPages
+ state.page=Math.min(Math.max(1,state.page),totalPages)
+ const visible=groups.slice((state.page-1)*PAGE_SIZE,state.page*PAGE_SIZE)
+ $('#moviesEmpty').hidden=groups.length>0
+ $('#movieGrid').innerHTML=visible.map(({m,shows})=>{
+  const meta=movieMeta(m),min=Math.min(...shows.map(s=>s.price))
+  const info=[m.genre,m.duration+' 分钟',m.director?'导演 '+m.director:''].filter(Boolean).map(esc).join(' / ')
+  const rating=movieMeta(m).rating
+  return '<article class="movie-card">'
+   +'<div class="movie-poster"><img src="'+poster(m)+'" alt="《'+esc(m.title)+'》概念海报" loading="lazy">'
+   +'<span class="poster-tag">'+esc(m.genre)+'</span>'
+   +'<span class="poster-rating">'+(rating?'<svg><use href="#i-star"></use></svg>'+esc(rating):'NEW')+'</span>'
+   +'<span class="poster-flag">'+esc(meta.flag)+'</span></div>'
+   +'<div class="movie-info">'
+   +'<div class="movie-title-row"><h3>'+esc(m.title)+'</h3><span class="movie-en">'+esc(meta.en)+'</span></div>'
+   +'<p class="movie-meta">'+info+'</p>'
+   +'<div class="showtimes">'+shows.map(s=>'<button type="button" class="showtime'+(s.id===state.currentShow?' is-active':'')+'" data-show="'+s.id+'"><span class="st-time">'+dateShort(s.start)+' '+timeOnly(s.start)+'</span><span class="st-hall" title="'+esc((s.cinemaName||'')+' · '+s.hallName)+'">'+esc(s.hallName)+' · 余 '+s.remaining+'</span><b class="st-price">'+money(s.price)+'</b></button>').join('')+'</div>'
+   +'<div class="movie-foot"><span class="movie-price"><small>¥</small>'+yuan(min)+'<em>起</em></span><button type="button" class="movie-cta'+(shows[0].id===state.currentShow?' is-active':'')+'" data-show="'+shows[0].id+'">选座购票 <svg><use href="#i-arrow"></use></svg></button></div>'
+   +'</div></article>'
+ }).join('')
+ renderPager(groups.length,totalPages)
+}
+
+function seatClass(x){
+ if(x.state==='已售')return 'is-sold'
+ if(x.state==='已锁定')return 'is-locked'
+ return state.selection.includes(x.seat)?'is-picked':'is-available'
+}
+
+function renderBooking(){
+ const wrap=$('#bookingGrid')
+ const show=state.all.shows.find(s=>s.id===state.currentShow)
+ if(!show){
+  wrap.innerHTML='<div class="hall-panel"><div class="hall-body"><div class="hall-empty"><b>NO SCREENING SELECTED</b><p>请在上方筛选并选择一个放映场次。</p></div></div></div>'
+   +'<aside class="ticket"><div class="ticket-top"><span>FRAME 24 · E-TICKET</span><span>WAITING</span></div><div class="ticket-main"><div class="ticket-placeholder"><b>等待选座</b><p>选择场次后这里会显示票据摘要。</p></div></div></aside>'
+  return
+ }
+ const m=movieOf(show.movie)||{id:4,title:'未知影片',genre:'',duration:0}
+ const meta=movieMeta(m),seats=state.map
+ const remaining=seats.filter(x=>x.state==='可售').length
+ const rows={}
+ seats.forEach(x=>{(rows[x.label[0]]=rows[x.label[0]]||[]).push(x)})
+ const rowsHtml=Object.entries(rows).map(([row,list])=>'<div class="seat-row"><span class="row-tag">'+esc(row)+'</span>'+list.map((x,i)=>(i===5?'<span class="aisle-gap"></span>':'')+'<button type="button" class="seat '+seatClass(x)+'" data-seat="'+x.seat+'" aria-label="'+esc(x.label)+'" title="'+esc(x.label+' · '+x.state)+'" '+(x.state==='可售'?'':'disabled')+'></button>').join('')+'</div>').join('')
+ const picked=seats.filter(x=>state.selection.includes(x.seat))
+ const pickedLabels=picked.map(x=>seatName(x.label)).join(' / ')
+ const n=picked.length,total=show.price*n
+ const code='FRAME24-S'+String(show.id).padStart(3,'0')+(n?'-'+picked.map(x=>x.label).join(''):'')
+ wrap.innerHTML='<div class="hall-panel">'
+  +'<div class="hall-head">'
+  +'<span class="hall-chip"><svg><use href="#i-screen"></use></svg>HALL '+String(show.hall).padStart(2,'0')+'</span>'
+  +'<span class="hall-name">'+esc(show.hallName)+'<small>'+esc(show.cinemaName||'')+' / '+fullDate(show.start)+' / 《'+esc(m.title)+'》</small></span>'
+  +'<span class="hall-stock">余票 <b>'+remaining+'</b> / '+seats.length+'</span>'
+  +'</div>'
+  +'<div class="hall-body">'
+  +'<div class="screen-wrap"><div class="screen"></div><div class="screen-label">S C R E E N · 银 幕 方 向</div></div>'
+  +'<div class="seat-map" role="group" aria-label="影厅座位图">'+rowsHtml+'</div>'
+  +'<div class="seat-legend"><span><i class="legend-dot"></i>可选座位</span><span><i class="legend-dot picked"></i>已选座位</span><span><i class="legend-dot sold"></i>已售座位</span><span><i class="legend-dot locked"></i>锁定座位</span><span class="mono" style="font-size:9.5px;color:#6e757c">座位状态实时同步</span></div>'
+  +'</div>'
+  +'<div class="hall-foot"><span>当前选择 <b>'+(pickedLabels||'未选择座位')+'</b> · 共 <b>'+n+'</b> 张</span><span>票价合计 <b>'+money(total)+'</b> · 单笔限选 6 座</span></div>'
+  +'</div>'
+  +'<aside class="ticket" aria-label="订单票据预览">'
+  +'<div class="ticket-top"><span>FRAME 24 · E-TICKET</span><span>实时库存</span></div>'
+  +'<div class="ticket-main"><div class="ticket-film"><div class="ticket-thumb"><img src="'+poster(m)+'" alt=""></div><div><h3>'+esc(m.title)+'</h3><p>'+esc(meta.en)+' · '+esc(m.genre)+'</p><span class="t-tag">'+esc(show.hallName)+' · '+m.duration+' 分钟</span></div></div></div>'
+  +'<div class="ticket-perf" aria-hidden="true"><i></i></div>'
+  +'<div class="ticket-rows">'
+  +'<div class="t-row"><span>放映场次</span><b>'+dateShort(show.start)+' '+dateWeek(show.start)+' · '+timeOnly(show.start)+'</b></div>'
+  +'<div class="t-row"><span>放映影厅</span><b>'+esc(show.cinemaName||'')+' · '+esc(show.hallName)+'</b></div>'
+  +'<div class="t-row"><span>已选座位</span><b>'+(pickedLabels||'请选择座位')+'</b></div>'
+  +'<div class="t-row"><span>票种数量</span><b>成人票 × '+n+'</b></div>'
+  +'<div class="t-row"><span>票价明细</span><b>'+money(show.price)+' × '+n+'</b></div>'
+  +'</div>'
+  +'<div class="t-total"><span>合计金额<em>TOTAL · 含服务费</em></span><b><small>¥</small>'+yuan(total)+'</b></div>'
+  +'<div class="ticket-barcode" aria-hidden="true"></div>'
+  +'<div class="ticket-code"><span>'+esc(code)+'</span><span>NO.'+String(show.id).padStart(6,'0')+'</span></div>'
+  +'<button class="ticket-cta" type="button" data-act="buy" '+(n?'':'disabled')+'>确认选座 · 生成订单 <svg><use href="#i-arrow"></use></svg></button>'
+  +'<p class="ticket-note">提交后最多保留 5 分钟，请在开场前支付。开场前至少 30 分钟可整单退票。支付与退款为模拟操作。</p>'
+  +'</aside>'
+}
+
+function orderTicket(o){
+ const stClass=o.state==='待支付'?'is-pending':o.state==='已支付'?'is-paid':o.state==='已退款'?'is-refunded':'is-cancelled'
+ const canRefund=o.state==='已支付'&&o.start-serverNow()>=1800000
+ const mv=state.all.movies.find(m=>m.title===o.title)
+ const seatLabels=o.items.map(i=>seatName(i.label)).join(' / ')
+ const tickets=o.items.filter(i=>i.ticket)
+ let actions=''
+ if(o.state==='待支付')actions='<div class="ticket-actions"><span class="countdown" data-until="'+o.untilTime+'">计算中…</span><button type="button" class="ticket-btn" data-pay="'+esc(o.id)+'">模拟支付</button></div>'
+ else if(canRefund)actions='<div class="ticket-actions"><span class="countdown">开场前 30 分钟以上 · 可整单退票</span><button type="button" class="ticket-btn ghost" data-refund="'+esc(o.id)+'">整单退票</button></div>'
+ else if(o.state==='已支付')actions='<div class="ticket-actions"><span class="countdown">已进入开场前 30 分钟，不可退票</span></div>'
+ return '<article class="ticket order-ticket">'
+  +'<div class="ticket-top"><span>ORDER · '+esc(o.id.slice(0,8).toUpperCase())+'</span><span class="t-state '+stClass+'">'+esc(o.state)+'</span></div>'
+  +'<div class="ticket-main"><div class="ticket-film"><div class="ticket-thumb"><img src="'+poster(mv||{id:4})+'" alt=""></div><div><h3>'+esc(o.title)+'</h3><p>'+esc(o.cinemaName||'')+' · E-TICKET</p><span class="t-tag">'+esc(o.hallName)+'</span></div></div></div>'
+  +'<div class="ticket-perf" aria-hidden="true"><i></i></div>'
+  +'<div class="ticket-rows">'
+  +'<div class="t-row"><span>放映场次</span><b>'+fullDate(o.start)+'</b></div>'
+  +'<div class="t-row"><span>放映影厅</span><b>'+esc(o.cinemaName||'')+' · '+esc(o.hallName)+'</b></div>'
+  +'<div class="t-row"><span>已选座位</span><b>'+esc(seatLabels)+'</b></div>'
+  +'<div class="t-row"><span>票种数量</span><b>成人票 × '+o.items.length+'</b></div>'
+  +'<div class="t-row"><span>票价合计</span><b>'+money(o.total)+'</b></div>'
+  +(tickets.length?'<div class="t-row"><span>电子票</span><b>'+tickets.map(i=>esc(i.label)+' · '+(i.valid?'有效票':'已作废')).join(' / ')+'</b></div>':'')
+  +(o.refund?'<div class="t-row"><span>退款记录</span><b>已原额退回 '+money(o.refund.total)+'</b></div>':'')
+  +'</div>'+actions
+  +'<p class="ticket-note">订单号 '+esc(o.id)+'</p>'
+  +'</article>'
+}
+
+function renderOrders(){
+ const el=$('#ordersContent'),u=state.all.user
+ const head='<div class="sec-head"><span class="sec-index">03</span><div class="sec-title"><h2>我的订单 <span style="color:var(--lime)">/</span> MY ORDERS</h2><p><b>E-TICKET</b> · 订单、票券与退票记录</p></div><span class="sec-line"></span><span class="sec-note">开场前至少 30 分钟可整单退票 · 模拟支付</span></div>'
+ if(!u){el.innerHTML=head+'<div class="panel login-prompt"><b>LOGIN REQUIRED</b><p>登录后查看您的订单、电子票与退票记录。</p><button class="btn btn-primary" type="button" data-act="login">登录 / 注册</button></div>';return}
+ if(!state.orders.length){el.innerHTML=head+'<div class="panel login-prompt"><b>NO ORDERS YET</b><p>还没有订单，去选一场喜欢的电影吧。</p><a class="btn btn-primary" href="#movies">去选座购票</a></div>';return}
+ el.innerHTML=head+'<div class="orders-grid">'+state.orders.map(orderTicket).join('')+'</div>'
+}
+
+function renderAdmin(){
+ const sec=$('#admin'),el=$('#adminContent'),u=state.all.user
+ const staff=u&&STAFF.includes(u.role)
+ sec.hidden=!staff
+ if(!staff){el.innerHTML='';return}
+ const isAdmin=u.role==='平台管理员'
+ const {movies,halls,cinemas,shows}=state.all
+ const movieOpts=sel=>'<option value="0">新增影片</option>'+movies.map(m=>'<option value="'+m.id+'"'+(m.id===sel?' selected':'')+'>'+esc(m.title)+'</option>').join('')
+ const cinemaOpts=cinemas.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')
+ const hallOpts=halls.map(h=>'<option value="'+h.id+'">'+esc((h.cinemaName?h.cinemaName+' · ':'')+h.name)+'</option>').join('')
+ const showOpts='<option value="0">新增场次</option>'+shows.slice().sort((a,b)=>a.start-b.start).map(s=>{const m=movieOf(s.movie);return '<option value="'+s.id+'">场次 '+s.id+' · '+dateTime(s.start)+' · '+esc(m?m.title:'')+'</option>'}).join('')
+ const movieForm='<form id="movie" class="admin-card"><div class="panel-bar"><span class="bar-dots"><i></i><i></i><i></i></span><span>MOVIE_LIBRARY.EXE</span><span class="panel-bar-right">新增 / 编辑影片</span></div><div class="admin-form">'
+  +'<label class="field"><span>影片维护</span><select name="id">'+movieOpts(0)+'</select></label>'
+  +'<label class="field"><span>片名</span><input name="title" required maxlength="60"></label>'
+  +'<label class="field"><span>类型</span><input name="genre" required maxlength="60" placeholder="用空格或顿号分隔"></label>'
+  +'<label class="field"><span>导演（可留空）</span><input name="director" maxlength="40" placeholder="可留空"></label>'
+  +'<label class="field"><span>片长 / 分钟</span><input name="duration" type="number" min="1" max="600" required></label>'
+  +'<button class="btn btn-primary btn-sm" type="submit">保存影片</button></div></form>'
+ const cinemaForm='<form id="cinema" class="admin-card"><div class="panel-bar"><span class="bar-dots"><i></i><i></i><i></i></span><span>CINEMA_REGISTRY.EXE</span><span class="panel-bar-right">新增影院</span></div><div class="admin-form">'
+  +'<label class="field"><span>影院名称</span><input name="name" required maxlength="40" placeholder="如 光帧二号店"></label>'
+  +'<label class="field"><span>影院地址</span><input name="address" required maxlength="100" placeholder="如 六分街 24 号"></label>'
+  +'<button class="btn btn-primary btn-sm" type="submit">保存影院</button></div></form>'
+ const hallForm='<form id="hall" class="admin-card"><div class="panel-bar"><span class="bar-dots"><i></i><i></i><i></i></span><span>HALL_BUILDER.EXE</span><span class="panel-bar-right">新增影厅并生成座位</span></div><div class="admin-form">'
+  +'<label class="field"><span>所属影院</span><select name="cinema">'+cinemaOpts+'</select></label>'
+  +'<label class="field"><span>影厅名称</span><input name="name" required maxlength="40" placeholder="如 5 号激光厅"></label>'
+  +'<label class="field"><span>座位数</span><input name="capacity" type="number" min="1" max="260" value="60" required></label>'
+  +'<button class="btn btn-primary btn-sm" type="submit">保存影厅</button></div></form>'
+ const dateMap=new Map(),nowT=serverNow()
+ for(let i=0;i<=20;i++){const t=nowT+i*86400000,k=dateKey(t);dateMap.set(k,dateShort(t)+' '+dateWeek(t)+(i===0?' · 今天':i===1?' · 明天':''))}
+ shows.forEach(s=>{const k=dateKey(s.start);if(!dateMap.has(k))dateMap.set(k,dateShort(s.start)+' '+dateWeek(s.start))})
+ const dateOpts=[...dateMap.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')
+ const timeSet=new Set(TIME_SLOTS);shows.forEach(s=>timeSet.add(timeOnly(s.start)))
+ const timeOpts=[...timeSet].sort().map(t=>'<option value="'+t+'">'+t+'</option>').join('')
+ const scheduleForm='<form id="schedule" class="admin-card"><div class="panel-bar"><span class="bar-dots"><i></i><i></i><i></i></span><span>SCHEDULE_EDITOR.EXE</span><span class="panel-bar-right">排片管理</span></div><div class="admin-form">'
+  +'<label class="field"><span>场次</span><select name="id">'+showOpts+'</select></label>'
+  +'<label class="field"><span>影片</span><select name="movie">'+movies.map(m=>'<option value="'+m.id+'">'+esc(m.title)+'</option>').join('')+'</select></label>'
+  +'<label class="field"><span>影厅</span><select name="hall">'+hallOpts+'</select></label>'
+  +'<label class="field"><span>开场日期</span><select name="date">'+dateOpts+'</select></label>'
+  +'<label class="field"><span>开场时间</span><select name="time">'+timeOpts+'</select></label>'
+  +'<label class="field"><span>票价（元）</span><input name="price" type="number" step=".01" min=".01" required></label>'
+  +'<button class="btn btn-primary btn-sm" type="submit">保存排片</button></div></form>'
+ const statsTable='<div class="admin-card admin-table-card"><div class="panel-bar"><span class="bar-dots"><i></i><i></i><i></i></span><span>SALES_STATS.EXE</span><span class="panel-bar-right">'+state.stats.length+' 个场次</span></div><div class="table-wrap"><table class="data"><thead><tr><th>编号</th><th>影片</th><th>开场</th><th>影厅</th><th>锁定</th><th>售出</th><th>收入</th></tr></thead><tbody>'
+  +(state.stats.map(s=>'<tr><td>'+s.id+'</td><td>'+esc(s.title)+'</td><td>'+dateShort(s.start)+' '+timeOnly(s.start)+'</td><td>'+esc(s.hallName)+'</td><td>'+s.locked+'</td><td>'+s.sold+'</td><td>'+money(s.revenue)+'</td></tr>').join('')||'<tr><td colspan="7">暂无排片数据</td></tr>')
+  +'</tbody></table></div></div>'
+ const ordersTable=isAdmin?'<div class="admin-card admin-table-card"><div class="panel-bar"><span class="bar-dots"><i></i><i></i><i></i></span><span>ALL_ORDERS.LOG</span><span class="panel-bar-right">'+state.allOrders.length+' 笔订单</span></div><div class="table-wrap"><table class="data"><thead><tr><th>用户</th><th>影片</th><th>开场</th><th>影院 / 影厅</th><th>状态</th><th>金额</th></tr></thead><tbody>'
+  +(state.allOrders.map(o=>'<tr><td>'+esc(o.userName)+'</td><td>'+esc(o.title)+'</td><td>'+dateShort(o.start)+' '+timeOnly(o.start)+'</td><td>'+esc((o.cinemaName||'')+' · '+o.hallName)+'</td><td>'+esc(o.state)+'</td><td>'+money(o.total)+'</td></tr>').join('')||'<tr><td colspan="6">暂无订单</td></tr>')
+  +'</tbody></table></div></div>':''
+ el.innerHTML='<div class="sec-head"><span class="sec-index">04</span><div class="sec-title"><h2>'+(isAdmin?'平台管理':'排片管理')+' <span style="color:var(--lime)">/</span> ADMIN CONSOLE</h2><p><b>'+(isAdmin?'PLATFORM':'CINEMA')+'</b> · '+(isAdmin?'跨影院管理 · 影片库 · 全部订单':'本影院排片与场次统计')+'</p></div><span class="sec-line"></span><span class="sec-note">当前身份：'+esc(u.name)+' · '+esc(u.role)+'</span></div>'
+  +'<div class="admin-grid'+(isAdmin?'':' single')+'">'+(isAdmin?movieForm+cinemaForm+hallForm:'')+scheduleForm+'</div>'
+  +statsTable+ordersTable
+ if(isAdmin){
+  const mf=$('#movie')
+  if(mf)mf.elements.id.onchange=e=>{const m=movies.find(x=>x.id===+e.target.value);['title','genre','director','duration'].forEach(k=>mf.elements[k].value=m?(m[k]??''):'')}
+ }
+ el.querySelectorAll('form').forEach(form=>form.addEventListener('submit',handleAdminSubmit))
+ const sf=$('#schedule')
+ if(sf){
+  sf.elements.date.value=dateKey(serverNow()+86400000)
+  sf.elements.time.value='19:30'
+  sf.elements.id.onchange=e=>{
+   const s=shows.find(x=>x.id===+e.target.value),f=sf.elements
+   if(s){
+    f.movie.value=s.movie;f.hall.value=s.hall;f.price.value=s.price/100
+    f.date.value=dateKey(s.start)
+    const tm=timeOnly(s.start)
+    if(![...f.time.options].some(o=>o.value===tm)){const o=document.createElement('option');o.value=tm;o.textContent=tm;f.time.appendChild(o)}
+    f.time.value=tm
+   }else{f.date.value=dateKey(serverNow()+86400000);f.time.value='19:30'}
+  }
+ }
+}
+
+async function handleAdminSubmit(e){
+ e.preventDefault()
+ const f=e.target,id=f.getAttribute('id'),b=Object.fromEntries(new FormData(f))
+ if(b.id!==undefined)b.id=+b.id
+ if(id==='movie')b.duration=+b.duration
+ else if(id==='hall'){b.cinema=+b.cinema;b.capacity=+b.capacity}
+ else if(id==='schedule'){b.hall=+b.hall;b.movie=+b.movie;b.price=Math.round(+b.price*100);b.start=b.date+'T'+b.time;delete b.date;delete b.time}
+ try{await api(id,b);await refreshAll();toast('已保存')}
+ catch(err){toast(err.message,true)}
+}
+
+function openAuth(){
+ const m=$('#authModal');m.hidden=false;$('#authError').textContent='';$('#auth').reset()
+ setTimeout(()=>$('#auth').elements.name.focus(),30)
+}
+function closeAuth(){$('#authModal').hidden=true;$('#authError').textContent=''}
+
+async function selectShow(id){
+ if(state.currentShow!==id){
+  state.currentShow=id;state.selection=[]
+  state.map=await api('map',{show:id})
+ }
+ renderMovies();renderBooking();setActiveNav('booking')
+ $('#booking').scrollIntoView({behavior:'smooth',block:'start'})
+}
+function toggleSeat(seatId){
+ const seat=state.map.find(x=>x.seat===seatId)
+ if(!seat||seat.state!=='可售')return
+ if(state.selection.includes(seatId))state.selection=state.selection.filter(i=>i!==seatId)
+ else if(state.selection.length>=6)return toast('每单最多选择 6 个座位',true)
+ else state.selection.push(seatId)
+ renderBooking()
+}
+async function buy(){
+ if(!state.selection.length)return toast('请先选择座位',true)
+ if(!state.all.user){openAuth();return}
+ await api('reserve',{show:state.currentShow,seats:state.selection})
+ state.selection=[]
+ await refreshAll()
+ toast('选座成功，订单已生成，请在 5 分钟内支付')
+ setActiveNav('orders')
+ $('#orders').scrollIntoView({behavior:'smooth',block:'start'})
+}
+async function payOrder(id){
+ await api('pay',{id})
+ await refreshAll()
+ toast('支付成功，电子票已出票')
+ setActiveNav('orders')
+}
+async function refundOrder(id){
+ await api('refund',{id})
+ await refreshAll()
+ toast('退票成功，票款原额退回（模拟）')
+ setActiveNav('orders')
+}
+async function logout(){
+ await api('logout')
+ sessionStorage.removeItem('key24')
+ state.all.user=null;state.orders=[];state.stats=[];state.allOrders=[]
+ await refreshAll()
+ toast('已退出登录')
+ setActiveNav('movies')
+}
+async function runFilters(){
+ state.page=1
+ try{await applyFilters();renderFilterChips();renderMovies();renderBooking()}
+ catch(err){toast(err.message,true)}
+}
+
+function tickCountdowns(){
+ $$('[data-until]').forEach(el=>{
+  const left=Math.ceil((+el.dataset.until-serverNow())/1000)
+  if(left>0){el.textContent='剩余 '+Math.floor(left/60)+' 分 '+String(left%60).padStart(2,'0')+' 秒';return}
+  if(el.dataset.done)return
+  el.dataset.done='1'
+  if(!state.expiring){
+   state.expiring=true
+   refreshAll().then(()=>{state.expiring=false;toast('超时未支付订单已取消')}).catch(()=>{state.expiring=false})
+  }
  })
 }
-function login(){
- main.innerHTML='<div class="card ticket" style="max-width:490px;margin:40px auto;padding:32px"><h1>登录光帧影院</h1><form id="auth"><label>用户名<input name="name" required maxlength="32" autocomplete="username"></label><br><label>密码<input type="password" name="password" placeholder="至少 6 位" required minlength="6"></label><p class="row"><button class="lime" value="login">登录</button><button value="register">注册并登录</button></p></form></div>'
-}
-async function orders(){
- current=null;const rows=await api('orders');data=await api('list');stamp=Date.now()-data.now
- main.innerHTML='<h1><i>03 /</i> 我的订单　<small>票券与退款记录</small></h1>'+rows.map(o=>'<article class="card ticket"><div class="row"><strong>'+esc(o.title)+'　 /　 '+time(o.start)+'　 ·　 '+o.hallName+'</strong><b>'+o.state+'</b></div><hr><div class="row"><strong>'+o.items.map(i=>i.label).join('、')+'　　成人票 × '+o.items.length+'　　 '+money(o.total)+'</strong>'+(o.state==='待支付'?'<span data-until="'+o.untilTime+'"></span><button class="lime" data-pay="'+o.id+'">模拟支付</button>':o.state==='已支付'&&o.start-data.now>=1800000?'<button data-refund="'+o.id+'">整单退票</button>':'')+'</div><p><small>订单号　'+o.id+'</small></p>'+o.items.filter(i=>i.ticket).map(i=>'<p><span>'+i.label+'　'+(i.valid?'有效票':'已作废')+'　'+i.ticket+'</span></p>').join('')+(o.refund?'<b>已原额退回 '+money(o.refund.total)+'</b>　<small>退款编号 '+o.refund.id+'</small>':'')+'</article>').join('')+'<p>开场前至少 30 分钟可整单全额退票。支付及退款均为模拟操作。</p>'+(rows.length?'':'<p>暂无订单。</p>')
- tick()
-}
-function tick(){document.querySelectorAll('[data-until]').forEach(e=>{let n=Math.ceil((+e.dataset.until-Date.now()+stamp)/1000);if(n<=0){e.removeAttribute('data-until');orders().catch(err=>msg(err.message))}else e.textContent='剩余 '+Math.floor(n/60)+' 分 '+n%60+' 秒'})}
-setInterval(tick,1000)
-async function admin(){
- data=await api('list');let rows=await api('stats')
- main.innerHTML='<h1><i>04 /</i> 店长工作台</h1><form id="movie" class="card row"><label>影片维护<select name="id">'+opt([[0,'新增影片'],...data.movies.map(m=>[m.id,m.title])])+'</select></label>'+[['title','片名'],['genre','类型'],['director','导演'],['duration','分钟']].map(([n,v])=>'<label>'+v+'<input name="'+n+'" size="9" required></label>').join('')+'<button>保存影片</button></form><form class="card row" id="schedule"><label>场次<select name="id">'+opt([[0,'新增'],...data.shows.map(s=>[s.id,'场次 '+s.id])])+'</select></label><label>影片<select name="movie">'+opt(data.movies.map(m=>[m.id,m.title]))+'</select></label><label>影厅<select name="hall">'+opt(data.halls.map(h=>[h.id,h.name]))+'</select></label><label>开场时间（北京时间）<input name="start" type="datetime-local" required></label><label>票价（元）<input style="width:94px" name="price" type="number" step=".01" min=".01" required></label><button class="lime">保存排片</button></form><div class="card"><h2>场次销售统计</h2><table><tr><th>编号</th><th>影片</th><th>开场</th><th>影厅</th><th>锁定</th><th>售出</th><th>收入</th></tr>'+rows.map(o=>'<tr><td>'+o.id+'</td><td>'+esc(o.title)+'</td><td>'+time(o.start)+'</td><td>'+o.hallName+'</td><td>'+o.locked+'</td><td>'+o.sold+'</td><td>'+money(o.revenue)+'</td></tr>').join('')+'</table></div>'
- $('#movie').elements.id.onchange=e=>{let m=data.movies.find(x=>x.id===+e.target.value);for(let k of ['title','genre','director','duration'])$('#movie').elements[k].value=m?.[k]||''}
- $('#schedule').elements.id.onchange=e=>{let s=data.shows.find(x=>x.id===+e.target.value);if(s){let f=$('#schedule').elements;f.movie.value=s.movie;f.hall.value=s.hall;f.price.value=s.price/100;f.start.value=new Date(s.start+28800000).toISOString().slice(0,16)}}
-}
-document.onsubmit=async e=>{
- e.preventDefault();let f=e.target,b=Object.fromEntries(new FormData(f))
- try{
- if(f.getAttribute('id')==='filter')return await results()
- if(f.getAttribute('id')==='auth'){let v=await api(e.submitter.value,b);sessionStorage.key24=v.token;return await(current?pick(current):home())}
- b.id=+b.id
- if(f.getAttribute('id')==='movie')b.duration=+b.duration
- else{b.hall=+b.hall;b.movie=+b.movie;b.price=Math.round(+b.price*100)}
- await api(f.getAttribute('id'),b);await admin();msg('已保存')
- }catch(err){msg(err.message)}
-}
-document.addEventListener('click',async e=>{
- const btn=e.target.closest('button');if(!btn)return
- let {act,show,pay,refund}=btn.dataset
- try{
- if(show)return await pick(+show)
- if(pay||refund){if(refund&&!confirm('确认整单退票？全部电子票将失效。'))return;await api(pay?'pay':'refund',{id:pay||refund});return await orders()}
- if(act==='buy'){if(!data.user)return login();await api('reserve',{show:current,seats:selection});return await orders()}
- if(act==='logout'){await api('logout');sessionStorage.clear();return await home()}
- if(act==='reset'){filters={};return await home()}
- if(act)await ({home,orders,login,admin})[act]()
- }catch(err){msg(err.message);if(act==='buy'&&current)await pick(current)}
-})
-home().catch(e=>msg(e.message))
 
+document.addEventListener('click',async e=>{
+ if(e.target.id==='authModal'){closeAuth();return}
+ const nav=e.target.closest('[data-nav]')
+ if(nav)setActiveNav(nav.dataset.nav)
+ const btn=e.target.closest('button');if(!btn)return
+ const ds=btn.dataset
+ try{
+  if(ds.filter!==undefined){state.filters[ds.filter]=ds.value||'';await runFilters();return}
+  if(ds.page!==undefined){
+   const p=+ds.page
+   if(p<1||p>state.totalPages||p===state.page)return
+   state.page=p;renderMovies()
+   const grid=$('#movieGrid');if(grid)grid.scrollIntoView({behavior:'smooth',block:'start'})
+   return
+  }
+  if(ds.show){await selectShow(+ds.show);return}
+  if(ds.seat!==undefined){toggleSeat(+ds.seat);return}
+  if(ds.pay){await payOrder(ds.pay);return}
+  if(ds.refund){if(!confirm('确认整单退票？全部电子票将失效。'))return;await refundOrder(ds.refund);return}
+  if(ds.act==='login'){openAuth();return}
+  if(ds.act==='closeAuth'){closeAuth();return}
+  if(ds.act==='logout'){await logout();return}
+  if(ds.act==='resetFilters'){state.filters={q:'',genre:'',date:'',price:'',hall:''};await runFilters();return}
+  if(ds.act==='buy'){await buy();return}
+ }catch(err){toast(err.message,true)}
+})
+
+$('#movieSearch').addEventListener('input',e=>{
+ state.filters.q=e.target.value
+ clearTimeout(state.searchTimer)
+ state.searchTimer=setTimeout(runFilters,180)
+})
+$('#movieSearch').addEventListener('keydown',e=>{
+ if(e.key==='Enter'){e.preventDefault();clearTimeout(state.searchTimer);runFilters()}
+})
+
+document.addEventListener('submit',async e=>{
+ const f=e.target,id=f.getAttribute('id')
+ if(id!=='auth')return
+ e.preventDefault()
+ const b=Object.fromEntries(new FormData(f)),action=e.submitter?e.submitter.value:'login'
+ $('#authError').textContent=''
+ try{
+  const v=await api(action,b)
+  sessionStorage.key24=v.token
+  state.all.user={name:v.name,role:v.role}
+  f.reset();closeAuth()
+  await refreshAll()
+  toast((action==='register'?'注册成功，':'')+'欢迎，'+v.name+'（'+v.role+'）')
+ }catch(err){$('#authError').textContent=err.message}
+})
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#authModal').hidden)closeAuth()})
+setInterval(tickCountdowns,1000)
+
+;(async()=>{
+ buildMarquee();renderNav()
+ try{await refreshAll()}catch(err){toast(err.message,true);renderNav();renderOrders();renderAdmin()}
+})()

@@ -1,9 +1,9 @@
-CREATE TABLE users(id INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL,salt TEXT,hash BLOB,role TEXT);
+CREATE TABLE users(id INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL,salt TEXT,hash BLOB,role TEXT CHECK(role IN ('顾客','影院店长','平台管理员')));
 CREATE TABLE sessions(token TEXT PRIMARY KEY,user INTEGER REFERENCES users,expires INTEGER);
 CREATE TABLE cinemas(id INTEGER PRIMARY KEY,name TEXT,address TEXT);
 CREATE TABLE halls(id INTEGER PRIMARY KEY,cinema INTEGER REFERENCES cinemas,name TEXT,UNIQUE(cinema,name));
 CREATE TABLE seats(id INTEGER PRIMARY KEY,hall INTEGER REFERENCES halls,label TEXT,UNIQUE(hall,label));
-CREATE TABLE movies(id INTEGER PRIMARY KEY,title TEXT,director TEXT,duration INTEGER CHECK(duration>0),intro TEXT);
+CREATE TABLE movies(id INTEGER PRIMARY KEY,title TEXT,director TEXT,duration INTEGER CHECK(duration>0),intro TEXT,poster TEXT);
 CREATE TABLE genres(id INTEGER PRIMARY KEY,name TEXT UNIQUE);
 CREATE TABLE movie_genres(movie INTEGER REFERENCES movies,genre INTEGER REFERENCES genres,PRIMARY KEY(movie,genre));
 CREATE TABLE screenings(id INTEGER PRIMARY KEY,movie INTEGER REFERENCES movies,hall INTEGER REFERENCES halls,start INTEGER,end INTEGER,price INTEGER CHECK(price>0));

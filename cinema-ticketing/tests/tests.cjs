@@ -14,7 +14,7 @@ const server=ctx.app.listen(0,'127.0.0.1',async()=>{
  try{
  const api=async(a,b={},token='',status=200)=>{
  const r=await fetch('http://127.0.0.1:'+server.address().port+'/api/'+a,{method:'POST',headers:{'Content-Type':'application/json','X-Session':token},body:JSON.stringify(b)})
- const v=await r.json();if(status)assert.equal(r.status,status,a+JSON.stringify(v));return {...v,code:r.status}
+ const v=await r.json();if(status)assert.equal(r.status,status,a+JSON.stringify(v));if(Array.isArray(v)){v.code=r.status;return v}return {...v,code:r.status}
  }
  const reg=name=>api('register',{name,password:pass})
  const A=(await reg('甲')).token,B=(await reg('乙')).token
@@ -46,10 +46,22 @@ const server=ctx.app.listen(0,'127.0.0.1',async()=>{
  let sched={movie:1,hall:2,price:5900,start:'2026-12-21T21:40'}
  await api('schedule',sched,manager,409)
  let added=await api('schedule',{...sched,start:'2026-12-21T21:53'},manager)
- ok(added.id===13,'排片冲突及清场临界点')
+ ok(added.id===21,'排片冲突及清场临界点')
  await api('schedule',{...sched,start:'2026-12-21T15:00',id:1},manager,409)
- let f=await api('movie',{title:'试映',genre:'剧情',duration:90,director:'课程组'},manager)
- ok(f.id===5,'已有订单禁改场次，新增影片')
+ const admin=(await api('login',{name:'管理员',password:pass})).token
+ await api('movie',{title:'试映',genre:'剧情',duration:90,director:'课程组'},manager,403)
+ let f=await api('movie',{title:'试映',genre:'剧情',duration:90,director:'课程组'},admin)
+ ok(f.id===43,'已有订单禁改场次，店长禁改影片库，管理员新增影片')
+ await api('cinema',{name:'二号店'},manager,403)
+ let c=await api('cinema',{name:'光帧二号店',address:'测试路 2 号'},admin)
+ await api('hall',{cinema:c.id,name:'测试厅',capacity:12},manager,403)
+ let h=await api('hall',{cinema:c.id,name:'测试厅',capacity:12},admin)
+ let extra=await api('schedule',{movie:1,hall:h.id,price:4500,start:'2026-12-21T10:00'},admin)
+ let extraMap=await api('map',{show:extra.id})
+ ok(c.id===2&&h.id===5&&extraMap.length===12&&extraMap[0].label==='A01','平台管理员新增影院影厅并生成座位')
+ let allOrders=await api('allorders',{},admin)
+ await api('allorders',{},manager,403)
+ ok(allOrders.length>=5&&['甲','乙','预置观众'].every(n=>allOrders.some(o=>o.userName===n)),'管理员跨用户查看全部订单，店长越权被拒')
  t=start-1800000
  let r=await api('refund',o,A)
  ok(r.total===11800&&r.id===(await api('refund',o,A)).id&&await left()===59,'开场前30分钟原额退回且不重复退款')
