@@ -23,7 +23,7 @@ FRAME 24 取意「24 帧/秒」，是一个围绕**影片场次检索、账户�
   - 后端：`src/backend/server.cjs` 实现账户鉴权、并发原子锁座、5 分钟超时释放、开场前 30 分钟整单退票与排片冲突校验；
   - 数据库：`database/schema.sql` 定义 14 张表及索引，首次启动自动建库并初始化 4 部影片与 12 个场次种子数据；
   - 测试：`tests/tests.cjs`（23 组规则/HTTP/数据库一致性检查）与 `tests/browser.cjs`（端到端浏览器验收）；
-  - 文档：`docs/08课程设计报告-每小组1份.doc` 与 `docs/报告配图/`（图 1-1 至图 6-4 PNG/SVG）。
+  - 文档：`docs/验证版说明.md`、`docs/TASKS.md`；课程设计报告与报告配图（图 1-1 至图 6-4 PNG/SVG）已移至私有仓库。
 - **初版单页外观预览 v0.1**（保留于 `cinema-ticketing/preview/index.html`）：静态视觉原型与风格探索。
 
 ## 本地运行与测试
@@ -78,11 +78,9 @@ cinema-ticketing-frame24/
    │     ├─ css/base.css
    │     ├─ css/sections.css
    │     └─ zzz-bg.png
-   ├─ docs/                           # 课程设计报告、配图与分工文档
+   ├─ docs/                           # 验证版说明与分工文档（报告与配图在私有仓库）
    │  ├─ TASKS.md
-   │  ├─ 验证版说明.md
-   │  ├─ 08课程设计报告-每小组1份.doc
-   │  └─ 报告配图/
+   │  └─ 验证版说明.md
    ├─ src/
    │  ├─ frontend/                    # 前端页面、交互脚本与本地 SVG 海报
    │  └─ backend/                     # Node.js + Express 后端服务
