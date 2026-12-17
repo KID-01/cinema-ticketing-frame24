@@ -1,5 +1,38 @@
-<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FRAME 24 光帧影院</title>
-<style>
-*{box-sizing:border-box}body{--a:#d8ff39;--b:#242529;margin:0;background:#101113;color:#f8f9f4;font:16px "Microsoft YaHei",sans-serif}header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#191a1c;border-bottom:1px solid #444;padding:17px max(4%,(100% - 1110px)/2)}header strong{font:italic 1000 32px Arial;letter-spacing:-1.5px;color:var(--a);margin-right:auto}small{color:#c0c2c7;font-size:14px}main{max-width:1140px;margin:auto;padding:22px 16px 35px}button,input,select{border:1px solid #57585c;color:white;background:#292a2d;padding:10px 14px;border-radius:5px;font:inherit;max-width:100%}button{cursor:pointer;font-weight:bold}button:hover:not(:disabled),.lime{color:#141619;background:var(--a);border-color:var(--a)}button:disabled{cursor:default;color:#898989}h1{margin:3px 0 18px;font-size:31px}h1 i,b{color:var(--a)}h2{margin:0 0 14px}p{line-height:1.65;margin:12px 0}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row strong{margin-right:auto}.card{background:#202125;border:1px solid #434447;padding:19px;border-radius:9px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.grid article{background:#202125;border-radius:8px;overflow:hidden}.grid img{width:100%;height:222px;display:block;object-fit:cover;object-position:50% 43%}.pad{padding:14px}.pad h2{margin-bottom:5px}.show{width:100%;display:flex;justify-content:space-between;margin-top:8px;font-size:15px;padding:9px 6px}.layout{display:grid;grid-template-columns:1.8fr 1fr;gap:18px}.screen{border-top:6px solid #e4e6ef;text-align:center;letter-spacing:6px;padding:10px 0 25px;color:#c6c6cd}.map{display:grid;grid-template-columns:repeat(5,1fr) 0.65fr repeat(5,1fr);gap:10px;max-width:570px;margin:auto}.seat{font:bold 15px Arial;border-radius:11px 11px 4px 4px;border-bottom-width:4px;padding:11px 1px}.seat:disabled{background:#16171a;color:#85868d;border-color:#252628}.seat.lock:disabled{background:#57371e;color:#ffdf94}.price{font:bold 33px Arial;color:var(--a)}hr{border:0;border-top:1px dashed #76777c;margin:18px 0}label{display:grid;gap:6px;font-size:14px;color:#ddd}form{align-items:end!important}aside{font-size:17px}#note{position:fixed;top:10px;left:50%;transform:translateX(-50%);padding:13px;background:#fff3ce;color:#221b11;border-radius:5px;z-index:5}#note:empty{display:none}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid #505157}th{color:var(--a)}.ticket{border-left:6px solid var(--a)}.ticket span{word-break:break-all}.muted{color:#c0c2c7}.wide{width:100%}
-@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.map{gap:4px}.seat{font-size:11px}header{gap:6px}.card{padding:12px;overflow:auto}header strong{width:100%}}@media(max-width:560px){.grid{grid-template-columns:1fr}main{padding:14px 8px}.grid img{height:285px}.map{gap:3px}h1{font-size:25px}}
-</style><header></header><main></main><div id="note" role="status"></div><script src="ui.js"></script></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101012">
+  <title>FRAME 24 · 光帧影院</title>
+  <link rel="stylesheet" href="/cinema.css">
+  <link rel="stylesheet" href="/zenless.css">
+  <script src="/ui.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳至主要内容</a>
+  <header>
+    <div class="wrap mast">
+      <a class="brand" href="/" aria-label="FRAME 24 光帧影院首页">
+        <svg viewBox="0 0 60 48" aria-hidden="true">
+          <path fill="currentColor" d="M10 3H59L51 38L41 45H1Z"/>
+          <path fill="#101012" d="m25 13 15 11-19 10zM13 7h6l-1 4h-6zm11 0h6l-1 4h-6zm11 0h6l-1 4h-6zm11 0h6l-1 4h-6zM7 37h6l-1 4H6zm11 0h6l-1 4h-6zm11 0h6l-1 4h-6z"/>
+        </svg>
+        <span>FRAME <em>24</em></span><strong>光帧影院</strong>
+      </a>
+      <nav aria-label="主导航"></nav>
+      <div class="account"></div>
+    </div>
+  </header>
+  <main id="content" tabindex="-1"><p class="wrap loading">正在读取场次…</p></main>
+  <footer>
+    <div class="wrap foot">
+      <strong>RANDOM PLAY <span>×</span> FRAME 24</strong>
+      <div>© 2026 FRAME 24 · 光帧影院 —— 非官方课程设计项目，与米哈游无关。<br>
+      部分素材与影片信息引用自《绝区零》及绳网情报站，版权归原权利人所有，仅供学习交流，禁止商用。</div>
+    </div>
+  </footer>
+  <dialog id="popup" aria-labelledby="dialog-title"></dialog>
+  <div id="note" role="status" aria-atomic="true"></div>
+</body>
+</html>

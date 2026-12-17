@@ -19,10 +19,10 @@ FRAME 24 取意「24 帧/秒」，是一个围绕**影片场次检索、账户�
 目前已完成**系统前后端实现（Node.js + Express + SQLite）、自动化测试、课程设计报告初稿及配图**，同时保留初版静态预览页：
 
 - **可运行验证版**（位于 `cinema-ticketing/`）：
-  - 前端：`src/frontend/` 实现场次四条件综合检索、可视化选座锁座、模拟支付出票、整单退票与店长排片统计工作台；
+  - 前端：`src/frontend/` 实现场次四条件综合检索、可视化选座锁座、模拟支付出票、整单退票与管理员排片统计工作台；
   - 后端：`src/backend/server.cjs` 实现账户鉴权、并发原子锁座、5 分钟超时释放、开场前 30 分钟整单退票与排片冲突校验；
   - 数据库：`database/schema.sql` 定义 14 张表及索引，首次启动自动建库并初始化 4 部影片与 12 个场次种子数据；
-  - 测试：`tests/tests.cjs`（23 组规则/HTTP/数据库一致性检查）与 `tests/browser.cjs`（端到端浏览器验收）；
+  - 测试：`tests/tests.cjs`（34 组规则/HTTP/数据库一致性检查）与 `tests/browser.cjs`（端到端浏览器验收）；
   - 文档：`docs/08课程设计报告-每小组1份.doc` 与 `docs/报告配图/`（图 1-1 至图 6-4 PNG/SVG）。
 - **初版单页外观预览 v0.1**（保留于 `cinema-ticketing/preview/index.html`）：静态视觉原型与风格探索。
 
@@ -33,8 +33,12 @@ FRAME 24 取意「24 帧/秒」，是一个围绕**影片场次检索、账户�
 ```bash
 npm install   # 如本地已有 node_modules 可跳过
 npm start     # 启动服务，浏览器访问 http://127.0.0.1:3024
-npm test      # 运行 23 组规则、接口与数据库一致性测试
+npm test      # 运行 34 组规则、接口与数据库一致性测试
 ```
+
+在登录面板中选择「管理员」，使用 `Belle` 或 `Wise` 登录，默认密码均为 `Zenless Zone Zero`。注册时可以选择观众或管理员，登录时选择与账号相同的身份。预设账号首次创建时可通过 `MANAGER_PASSWORD` 覆盖默认密码。
+
+本机验收结果为 **34 / 34 passed**。在应用目录执行 `node tests/browser.cjs` 可复验购票、退票、角色选择和管理员排片。
 
 > 详细运行说明与浏览器端测试方法请参见 [验证版说明](cinema-ticketing/docs/验证版说明.md)。
 

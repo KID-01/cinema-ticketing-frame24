@@ -10,7 +10,7 @@ const overlap=(a,b,c,d)=>a<d&&c<b
 const check=(v,msg,status=400)=>{if(!v)throw Object.assign(new Error(msg),{status})}
 const seatsOK=a=>Array.isArray(a)&&a.length>=1&&a.length<=6&&new Set(a).size===a.length&&a.every(Number.isInteger)
 const makeHash=(pw,salt)=>scryptSync(pw,salt,32)
-function build(file=':memory:',clock=Date.now,managerPassword=uid(),seedDay=day(clock()+86400000)){
+function build(file=':memory:',clock=Date.now,managerPassword=process.env.MANAGER_PASSWORD || 'Zenless Zone Zero',seedDay=day(clock()+86400000)){
  const db=new DatabaseSync(file), app=express()
  const run=(q,...p)=>db.prepare(q).run(...p),get=(q,...p)=>db.prepare(q).get(...p),all=(q,...p)=>db.prepare(q).all(...p)
  function tx(f){
@@ -18,9 +18,17 @@ function build(file=':memory:',clock=Date.now,managerPassword=uid(),seedDay=day(
   try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}
  }
  db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=2000;')
- function user(name,pw,role='顾客'){
+ function user(name,pw,role='观众'){
   let salt=uid()
   return run('INSERT INTO users(name,salt,hash,role) VALUES(?,?,?,?)',name,salt,makeHash(pw,salt),role).lastInsertRowid
+ }
+ // 首次建库与旧版升级共用同一对预设账号。重启不重置密码或替换已有账号。
+ function ensureManagers(){
+  for(const name of ['Belle','Wise']){
+   const existing=get('SELECT role FROM users WHERE name=?',name)
+   if(!existing)user(name,managerPassword,'管理员')
+   else if(existing.role!=='管理员')console.warn('预设管理员名称已被占用，保留原账号：',name)
+  }
  }
  function create(movie,hall,start,price,id=0){
   let m=get('SELECT * FROM movies WHERE id=?',movie)
@@ -95,7 +103,7 @@ function build(file=':memory:',clock=Date.now,managerPassword=uid(),seedDay=day(
  }
  if(!get("SELECT name FROM sqlite_master WHERE name='users'"))tx(()=>{
   db.exec(require('fs').readFileSync(path.join(__dirname,'../../database/schema.sql'),'utf8'))
-  user('店长',managerPassword,'店长')
+  ensureManagers()
   const guest=user('预置观众',uid())
   run("INSERT INTO cinemas VALUES(1,'FRAME 24 光帧影院','六分街')")
   ;['激光厅','IMAX 激光厅','杜比厅','VIP 厅'].forEach((v,k)=>{
@@ -109,8 +117,18 @@ function build(file=':memory:',clock=Date.now,managerPassword=uid(),seedDay=day(
   }
   for(let seats of [[201,203,205,207,210],[212,214,218,219,220]])finish(guest,reserve(guest,1,seats,clock()).id,clock(),false)
  })
+ else tx(()=>{
+  // 保留旧用户 ID、密码、会话和历史订单，不重复导入排片。
+  run("UPDATE users SET role='管理员' WHERE role='店长'")
+  run("UPDATE users SET role='观众' WHERE role='顾客'")
+  ensureManagers()
+ })
  app.use(express.json({limit:'20kb'}))
  app.use(express.static(path.join(__dirname,'../frontend')))
+ // Public artwork only. Keep the live database and SQL files outside static roots.
+ app.get('/zzz-bg.png', (req,res) => res.sendFile(path.resolve(__dirname,'../../preview/assets/zzz-bg.png')))
+ app.get('/tapes/movies.json', (req,res) => res.sendFile(path.resolve(__dirname,'../../database/seed/movies.json')))
+ app.use('/tapes/posters', express.static(path.resolve(__dirname,'../../database/seed/posters'), {index:false}))
  const movies=()=>all("SELECT m.*,group_concat(g.name,'、') genre FROM movies m JOIN movie_genres x ON x.movie=m.id JOIN genres g ON g.id=x.genre GROUP BY m.id")
  app.post('/api/:action',(req,res,next)=>{
   try{
@@ -122,9 +140,19 @@ function build(file=':memory:',clock=Date.now,managerPassword=uid(),seedDay=day(
     if(['login','register'].includes(a)){
      const name=String(b.name||'').trim(),pw=b.password
      check(name.length>0&&name.length<=32&&typeof pw==='string'&&pw.length>=6&&pw.length<=128,'用户名 1～32 字，密码 6～128 字')
+     const role=b.role
+     check(role===undefined||role==='观众'||role==='管理员','请选择观众或管理员身份')
      let row=get('SELECT * FROM users WHERE name=?',name)
-     if(a==='register'){check(!row,'用户名已存在',409);user(name,pw);row=get('SELECT * FROM users WHERE name=?',name)}
-     check(row&&timingSafeEqual(row.hash,makeHash(pw,row.salt)),'用户名或密码错误',401)
+     if(a==='register'){
+      check(!row,'用户名已存在',409)
+      const id=user(name,pw,role)
+      row=get('SELECT id,role FROM users WHERE id=?',id)
+     }else{
+      check(row&&timingSafeEqual(row.hash,makeHash(pw,row.salt)),'用户名或密码错误',401)
+      if(role!==undefined && role!==row.role){
+       throw Object.assign(new Error('该账号为'+row.role+'身份，请切换到'+row.role+'登录'),{status:403})
+      }
+     }
      const key=uid();run('INSERT INTO sessions VALUES(?,?,?)',key,row.id,now+86400000)
      return {token:key,name,role:row.role}
     }
@@ -141,7 +169,7 @@ function build(file=':memory:',clock=Date.now,managerPassword=uid(),seedDay=day(
     if(a==='reserve')return reserve(u.id,b.show,b.seats,now)
     if(a==='pay'||a==='refund')return finish(u.id,b.id,now,a==='refund')
     if(a==='orders')return all('SELECT o.*,m.title,s.start,h.name hallName FROM orders o JOIN screenings s ON s.id=o.show JOIN movies m ON m.id=s.movie JOIN halls h ON h.id=s.hall WHERE o.user=? ORDER BY created DESC',u.id).map(o=>({...o,items:all('SELECT s.label,i.price,t.id ticket,t.valid FROM order_items i JOIN seats s ON s.id=i.seat LEFT JOIN tickets t ON t.item=i.id WHERE i.oid=?',o.id),refund:get('SELECT * FROM refunds WHERE oid=?',o.id)}))
-    check(u.role==='店长','仅限店长',403)
+    check(u.role==='管理员','仅限管理员操作',403)
     if(a==='movie')return {id:movieSave(b)}
     if(a==='schedule')return {id:create(b.movie,b.hall,instant(b.start),b.price,b.id)}
     if(a==='stats')return all("SELECT s.id,s.start,m.title,h.name hallName,sum(ss.state='已售') sold,sum(ss.state='已锁定') locked,sum(ss.state='已售')*s.price revenue FROM screenings s JOIN screening_seats ss ON ss.show=s.id JOIN movies m ON m.id=s.movie JOIN halls h ON h.id=s.hall GROUP BY s.id ORDER BY s.start")
@@ -157,9 +185,6 @@ function build(file=':memory:',clock=Date.now,managerPassword=uid(),seedDay=day(
 module.exports={build,day,instant,deadline,canRefund,overlap,seatsOK}
 if(require.main===module){
  const file=path.join(__dirname,'../../database/cinema.sqlite')
- const pass=process.env.MANAGER_PASSWORD||uid().slice(0,12)
- const isNew=!require('fs').existsSync(file)
- const {app}=build(file,Date.now,pass)
- if(isNew)console.log('首次初始化，店长账户为 店长 ，本地密码请自行保存：',pass)
+ const {app}=build(file)
  app.listen(3024,'127.0.0.1',()=>console.log('http://127.0.0.1:3024'))
 }
