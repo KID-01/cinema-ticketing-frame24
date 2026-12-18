@@ -87,6 +87,9 @@
     </div>
   </header>
 
+  <!-- 侧边模块导航 -->
+  <nav class="side-nav" id="sideNav" aria-label="模块导航"></nav>
+
   <main id="top">
 
     <!-- Hero -->
@@ -175,7 +178,7 @@
             <p><b>MULTI-FILTER</b> · 综合查询控制台</p>
           </div>
           <span class="sec-line"></span>
-          <span class="sec-note">按电影类型 · 放映日期 · 票价区间 · 影厅筛选</span>
+          <span class="sec-note">按影院 · 电影类型 · 放映日期 · 票价区间 · 影厅筛选</span>
         </div>
 
         <div class="filter-panel">
@@ -192,6 +195,11 @@
             </div>
 
             <div class="filter-row">
+              <span class="filter-label">影院<em>CINEMA</em></span>
+              <div class="chips" id="filterCinemas"></div>
+            </div>
+
+            <div class="filter-row">
               <span class="filter-label">影片类型<em>GENRE</em></span>
               <div class="chips" id="filterGenres"></div>
             </div>
@@ -201,15 +209,14 @@
               <div class="chips" id="filterDates"></div>
             </div>
 
-            <div class="filter-split">
-              <div class="filter-row">
-                <span class="filter-label">票价区间<em>PRICE</em></span>
-                <div class="chips" id="filterPrices"></div>
-              </div>
-              <div class="filter-row">
-                <span class="filter-label">影厅<em>HALL</em></span>
-                <div class="chips" id="filterHalls"></div>
-              </div>
+            <div class="filter-row">
+              <span class="filter-label">票价区间<em>PRICE</em></span>
+              <div class="chips" id="filterPrices"></div>
+            </div>
+
+            <div class="filter-row">
+              <span class="filter-label">影厅<em>HALL</em></span>
+              <div class="chips" id="filterHalls"></div>
             </div>
 
             <div class="filter-foot">

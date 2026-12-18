@@ -19,6 +19,7 @@ function build(file=':memory:',clock=Date.now,managerPassword=DEMO_PASSWORD,seed
   try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}
  }
  db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=2000;')
+ if(get("SELECT name FROM sqlite_master WHERE name='movies'")&&!all('PRAGMA table_info(movies)').some(c=>c.name==='status'))run("ALTER TABLE movies ADD COLUMN status TEXT NOT NULL DEFAULT '在映'")
  function user(name,pw,role=ROLES.CUSTOMER){
   let salt=uid()
   return run('INSERT INTO users(name,salt,hash,role) VALUES(?,?,?,?)',name,salt,makeHash(pw,salt),role).lastInsertRowid
@@ -82,6 +83,52 @@ function build(file=':memory:',clock=Date.now,managerPassword=DEMO_PASSWORD,seed
   id=run('INSERT INTO halls(cinema,name) VALUES(?,?)',cinema,n).lastInsertRowid
   for(let j=0;j<capacity;j++)run('INSERT INTO seats(hall,label) VALUES(?,?)',id,String.fromCharCode(65+Math.floor(j/10))+String(j%10+1).padStart(2,'0'))
   return id
+ }
+ function scheduleDelete(id){
+  const s=get('SELECT * FROM screenings WHERE id=?',id)
+  check(s,'场次不存在',404)
+  check(s.start>clock(),'已开场或已结束的场次不可删除',409)
+  check(!get('SELECT id FROM orders WHERE show=? LIMIT 1',id),'该场次已有订单记录，不可删除',409)
+  run('DELETE FROM screening_seats WHERE show=?',id)
+  run('DELETE FROM screenings WHERE id=?',id)
+  return {id}
+ }
+ function movieStatus({id,status}){
+  check(['在映','已下映'].includes(status),'影片状态无效')
+  const m=get('SELECT * FROM movies WHERE id=?',id)
+  check(m,'影片不存在',404)
+  let removed=0
+  if(status==='已下映'){
+   for(const s of all('SELECT id FROM screenings WHERE movie=? AND start>?',id,clock())){
+    if(!get('SELECT id FROM orders WHERE show=? LIMIT 1',s.id)){
+     run('DELETE FROM screening_seats WHERE show=?',s.id)
+     run('DELETE FROM screenings WHERE id=?',s.id)
+     removed++
+    }
+   }
+  }
+  run('UPDATE movies SET status=? WHERE id=?',status,id)
+  return {id,status,removed}
+ }
+ function movieDelete(id){
+  check(get('SELECT id FROM movies WHERE id=?',id),'影片不存在',404)
+  check(!get('SELECT id FROM screenings WHERE movie=? LIMIT 1',id),'该影片仍存在场次记录，请先下映或删除排片',409)
+  run('DELETE FROM movie_genres WHERE movie=?',id)
+  run('DELETE FROM movies WHERE id=?',id)
+  return {id}
+ }
+ function cinemaDelete(id){
+  check(get('SELECT id FROM cinemas WHERE id=?',id),'影院不存在',404)
+  check(!get('SELECT id FROM halls WHERE cinema=? LIMIT 1',id),'该影院下仍有影厅，请先删除影厅',409)
+  run('DELETE FROM cinemas WHERE id=?',id)
+  return {id}
+ }
+ function hallDelete(id){
+  check(get('SELECT id FROM halls WHERE id=?',id),'影厅不存在',404)
+  check(!get('SELECT id FROM screenings WHERE hall=? LIMIT 1',id),'该影厅仍存在场次记录，不可删除',409)
+  run('DELETE FROM seats WHERE hall=?',id)
+  run('DELETE FROM halls WHERE id=?',id)
+  return {id}
  }
  function expire(t){
   run("UPDATE orders SET state='已取消' WHERE state='待支付' AND untilTime<=?",t)
@@ -171,8 +218,8 @@ function build(file=':memory:',clock=Date.now,managerPassword=DEMO_PASSWORD,seed
      const lo=b.min??0,hi=b.max??1000001
      check(Number.isSafeInteger(lo)&&lo>=0&&Number.isSafeInteger(hi)&&lo<hi,'票价范围无效')
      const ms=movies()
-     const shows=all("SELECT s.*,h.name hallName,c.name cinemaName,sum(ss.state='可售') remaining,sum(ss.state='已售') sold,sum(ss.state='已锁定') locked,count(*) capacity FROM screenings s JOIN halls h ON s.hall=h.id JOIN cinemas c ON c.id=h.cinema JOIN screening_seats ss ON ss.show=s.id GROUP BY s.id ORDER BY s.start,s.id").filter(s=>s.start>now&&s.price>=lo&&s.price<hi&&(!b.date||day(s.start)===b.date)&&(!b.hall||s.hall===b.hall)&&(!b.genre||ms.find(m=>m.id===s.movie).genre.split('、').includes(b.genre)))
-     return {shows,movies:ms,halls:all('SELECT h.id,h.cinema,h.name,c.name cinemaName FROM halls h JOIN cinemas c ON c.id=h.cinema ORDER BY h.id'),cinemas:all('SELECT * FROM cinemas ORDER BY id'),user:u,now}
+     const shows=all("SELECT s.*,h.name hallName,h.cinema cinema,c.name cinemaName,sum(ss.state='可售') remaining,sum(ss.state='已售') sold,sum(ss.state='已锁定') locked,count(*) capacity FROM screenings s JOIN halls h ON s.hall=h.id JOIN cinemas c ON c.id=h.cinema JOIN screening_seats ss ON ss.show=s.id GROUP BY s.id ORDER BY s.start,s.id").filter(s=>{const m=ms.find(m=>m.id===s.movie);return s.start>now&&m.status==='在映'&&s.price>=lo&&s.price<hi&&(!b.date||day(s.start)===b.date)&&(!b.hall||s.hall===b.hall)&&(!b.cinema||s.cinema===+b.cinema)&&(!b.genre||m.genre.split('、').includes(b.genre))})
+     return {shows,movies:ms,halls:all('SELECT h.id,h.cinema,h.name,c.name cinemaName,(SELECT count(*) FROM seats WHERE hall=h.id) capacity FROM halls h JOIN cinemas c ON c.id=h.cinema ORDER BY h.id'),cinemas:all('SELECT * FROM cinemas ORDER BY id'),user:u,now}
     }
     if(a==='map')return all('SELECT v.seat,x.label,v.state FROM screening_seats v JOIN seats x ON x.id=v.seat WHERE v.show=? ORDER BY v.seat',b.show)
     check(u,'请先登录',401)
@@ -180,12 +227,18 @@ function build(file=':memory:',clock=Date.now,managerPassword=DEMO_PASSWORD,seed
     if(a==='pay'||a==='refund')return finish(u.id,b.id,now,a==='refund')
     if(a==='orders')return orderView(all(orderQuery+' WHERE o.user=? ORDER BY o.created DESC',u.id))
     const isAdmin=u.role===ROLES.ADMIN,isManager=u.role===ROLES.MANAGER||isAdmin
-    if(['movie','cinema','hall','allorders'].includes(a))check(isAdmin,'仅限平台管理员',403)
-    if(['schedule','stats'].includes(a))check(isManager,'仅限影院店长或平台管理员',403)
+    if(['movie','cinema','hall','allorders','movieStatus','movieDelete','cinemaDelete','hallDelete'].includes(a))check(isAdmin,'仅限平台管理员',403)
+    if(['schedule','scheduleDelete','schedules','stats'].includes(a))check(isManager,'仅限影院店长或平台管理员',403)
     if(a==='movie')return {id:movieSave(b)}
     if(a==='cinema')return {id:cinemaSave(b)}
     if(a==='hall')return {id:hallSave(b)}
     if(a==='schedule')return {id:create(b.movie,b.hall,instant(b.start),b.price,b.id)}
+    if(a==='scheduleDelete')return scheduleDelete(b.id)
+    if(a==='movieStatus')return movieStatus(b)
+    if(a==='movieDelete')return movieDelete(b.id)
+    if(a==='cinemaDelete')return cinemaDelete(b.id)
+    if(a==='hallDelete')return hallDelete(b.id)
+    if(a==='schedules')return all("SELECT s.id,s.movie,m.title,m.status movieStatus,h.id hall,h.cinema cinema,h.name hallName,c.name cinemaName,s.start,s.price,(SELECT count(*) FROM orders o WHERE o.show=s.id) orderCount,(SELECT count(*) FROM screening_seats ss WHERE ss.show=s.id AND ss.state='已售') sold,(SELECT count(*) FROM screening_seats ss WHERE ss.show=s.id AND ss.state='已锁定') locked,(SELECT count(*) FROM screening_seats ss WHERE ss.show=s.id AND ss.state='已售')*s.price revenue FROM screenings s JOIN movies m ON m.id=s.movie JOIN halls h ON h.id=s.hall JOIN cinemas c ON c.id=h.cinema ORDER BY s.start,s.id")
     if(a==='stats')return all("SELECT s.id,s.start,m.title,h.name hallName,sum(ss.state='已售') sold,sum(ss.state='已锁定') locked,sum(ss.state='已售')*s.price revenue FROM screenings s JOIN screening_seats ss ON ss.show=s.id JOIN movies m ON m.id=s.movie JOIN halls h ON h.id=s.hall GROUP BY s.id ORDER BY s.start")
     if(a==='allorders')return orderView(all(orderQuery+' ORDER BY o.created DESC'))
     check(false,'无此操作',404)

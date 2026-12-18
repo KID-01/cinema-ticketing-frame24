@@ -3,7 +3,7 @@ CREATE TABLE sessions(token TEXT PRIMARY KEY,user INTEGER REFERENCES users,expir
 CREATE TABLE cinemas(id INTEGER PRIMARY KEY,name TEXT,address TEXT);
 CREATE TABLE halls(id INTEGER PRIMARY KEY,cinema INTEGER REFERENCES cinemas,name TEXT,UNIQUE(cinema,name));
 CREATE TABLE seats(id INTEGER PRIMARY KEY,hall INTEGER REFERENCES halls,label TEXT,UNIQUE(hall,label));
-CREATE TABLE movies(id INTEGER PRIMARY KEY,title TEXT,director TEXT,duration INTEGER CHECK(duration>0),intro TEXT,poster TEXT);
+CREATE TABLE movies(id INTEGER PRIMARY KEY,title TEXT,director TEXT,duration INTEGER CHECK(duration>0),intro TEXT,poster TEXT,status TEXT NOT NULL DEFAULT '在映' CHECK(status IN ('在映','已下映')));
 CREATE TABLE genres(id INTEGER PRIMARY KEY,name TEXT UNIQUE);
 CREATE TABLE movie_genres(movie INTEGER REFERENCES movies,genre INTEGER REFERENCES genres,PRIMARY KEY(movie,genre));
 CREATE TABLE screenings(id INTEGER PRIMARY KEY,movie INTEGER REFERENCES movies,hall INTEGER REFERENCES halls,start INTEGER,end INTEGER,price INTEGER CHECK(price>0));
