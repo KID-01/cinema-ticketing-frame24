@@ -14,3 +14,7 @@ cinema-ticketing/tests/screens/
 .DS_Store
 Thumbs.db
 *.tmp
+
+# 临时会话记录（仅用于本地上下文备忘，不提交）
+*会话记录*.md
+_临时记录.md
