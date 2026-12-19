@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="FRAME 24 默认封面">
+  <defs>
+    <linearGradient id="dcBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#171c24"/>
+      <stop offset="0.55" stop-color="#0e1116"/>
+      <stop offset="1" stop-color="#080a0d"/>
+    </linearGradient>
+    <pattern id="dcDots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#d6ff3f" opacity="0.16"/>
+    </pattern>
+    <linearGradient id="dcStripe" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d6ff3f"/>
+      <stop offset="1" stop-color="#ff6a3d"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="400" fill="url(#dcBg)"/>
+  <rect width="300" height="400" fill="url(#dcDots)"/>
+  <path d="M-20 98 122 -20h44L-20 142Z" fill="url(#dcStripe)" opacity="0.92"/>
+  <path d="M-20 134 160 -20h18L-20 154Z" fill="#0b0d10" opacity="0.88"/>
+  <path d="M320 286 168 400h-46l198-154Z" fill="#d6ff3f" opacity="0.1"/>
+  <rect x="14" y="14" width="272" height="372" fill="none" stroke="#2c333c" stroke-width="1.5"/>
+  <g fill="#1b2129" stroke="#39424d" stroke-width="1">
+    <rect x="20" y="48" width="10" height="14"/><rect x="20" y="84" width="10" height="14"/>
+    <rect x="20" y="120" width="10" height="14"/><rect x="20" y="156" width="10" height="14"/>
+    <rect x="20" y="192" width="10" height="14"/><rect x="20" y="228" width="10" height="14"/>
+    <rect x="20" y="264" width="10" height="14"/><rect x="20" y="300" width="10" height="14"/>
+    <rect x="20" y="336" width="10" height="14"/>
+    <rect x="270" y="48" width="10" height="14"/><rect x="270" y="84" width="10" height="14"/>
+    <rect x="270" y="120" width="10" height="14"/><rect x="270" y="156" width="10" height="14"/>
+    <rect x="270" y="192" width="10" height="14"/><rect x="270" y="228" width="10" height="14"/>
+    <rect x="270" y="264" width="10" height="14"/><rect x="270" y="300" width="10" height="14"/>
+    <rect x="270" y="336" width="10" height="14"/>
+  </g>
+  <g transform="translate(150 178)">
+    <rect x="-76" y="-68" width="152" height="136" fill="#090c10" stroke="#d6ff3f" stroke-width="2"/>
+    <rect x="-67" y="-59" width="134" height="118" fill="none" stroke="#303943" stroke-width="1" stroke-dasharray="5 5"/>
+    <path d="M-76 -50v-18h18M76 -50v-18h-18M-76 50v18h18M76 50v18h-18" fill="none" stroke="#ff6a3d" stroke-width="3"/>
+    <polygon points="-18,-28 36,0 -18,28" fill="#d6ff3f"/>
+    <text x="0" y="50" text-anchor="middle" fill="#8f98a3" font-family="Consolas, monospace" font-size="9" letter-spacing="3">SCREEN 24</text>
+  </g>
+  <text x="150" y="296" text-anchor="middle" fill="#f2f4ee" font-family="Bahnschrift, 'Arial Narrow', sans-serif" font-weight="800" font-style="italic" font-size="34" letter-spacing="2">FRAME 24</text>
+  <text x="150" y="320" text-anchor="middle" fill="#d6ff3f" font-family="Consolas, monospace" font-size="10" letter-spacing="4">NO POSTER</text>
+  <line x1="84" y1="336" x2="216" y2="336" stroke="#2c333c" stroke-width="1"/>
+  <text x="150" y="358" text-anchor="middle" fill="#9aa1a8" font-size="14" letter-spacing="6">待 定 封 面</text>
+  <g fill="#59616b" transform="translate(106 370)">
+    <rect x="0" y="0" width="2" height="12"/><rect x="4" y="0" width="4" height="12"/>
+    <rect x="10" y="0" width="2" height="12"/><rect x="14" y="0" width="5" height="12"/>
+    <rect x="21" y="0" width="2" height="12"/><rect x="25" y="0" width="3" height="12"/>
+    <rect x="30" y="0" width="6" height="12"/><rect x="38" y="0" width="2" height="12"/>
+    <rect x="42" y="0" width="4" height="12"/><rect x="48" y="0" width="2" height="12"/>
+    <rect x="52" y="0" width="5" height="12"/><rect x="59" y="0" width="2" height="12"/>
+    <rect x="63" y="0" width="3" height="12"/><rect x="68" y="0" width="4" height="12"/>
+    <rect x="74" y="0" width="2" height="12"/><rect x="78" y="0" width="6" height="12"/>
+    <rect x="86" y="0" width="2" height="12"/>
+  </g>
+</svg>

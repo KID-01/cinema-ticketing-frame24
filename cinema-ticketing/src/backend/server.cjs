@@ -38,19 +38,21 @@ function build(file=':memory:',clock=Date.now,managerPassword=DEMO_PASSWORD,seed
   run("INSERT INTO screening_seats(show,seat,state) SELECT ?,id,'可售' FROM seats WHERE hall=?",id,hall)
   return id
  }
- function movieSave({title,genre,duration,director='',intro='',poster='',id=0}){
+ function movieSave({title,genre,duration,director='',intro='',poster,id=0}){
   const dir=typeof director==='string'?director.trim():''
   const syn=typeof intro==='string'?intro.trim():''
-  const pic=typeof poster==='string'?poster.trim():''
+  const pic=typeof poster==='string'?poster.trim():null
+  check(pic===null||pic===''||(/^(\/(?!\/)|https?:\/\/)[^\s"'<>]*$/i.test(pic)&&pic.length<=300),'封面地址需以 / 或 http(s):// 开头')
   check(typeof title==='string'&&title.trim()&&typeof genre==='string'&&genre.trim()&&dir.length<=40&&Number.isInteger(duration)&&duration>0&&duration<=600,'影片资料无效')
   const tags=[...new Set(genre.split(/[、,，\s]+/).filter(Boolean))]
   check(tags.length,'类型不能为空')
   if(id){
    check(get('SELECT * FROM movies WHERE id=?',id),'影片不存在')
    check(!get('SELECT id FROM screenings WHERE movie=?',id)||get('SELECT duration FROM movies WHERE id=?',id).duration===duration,'已排片的影片不可变更片长')
-   run('UPDATE movies SET title=?,director=?,duration=? WHERE id=?',title.trim(),dir,duration,id)
+   if(pic===null)run('UPDATE movies SET title=?,director=?,duration=? WHERE id=?',title.trim(),dir,duration,id)
+   else run('UPDATE movies SET title=?,director=?,duration=?,poster=? WHERE id=?',title.trim(),dir,duration,pic,id)
    run('DELETE FROM movie_genres WHERE movie=?',id)
-  }else id=run('INSERT INTO movies(title,director,duration,intro,poster) VALUES(?,?,?,?,?)',title.trim(),dir,duration,syn,pic).lastInsertRowid
+  }else id=run('INSERT INTO movies(title,director,duration,intro,poster) VALUES(?,?,?,?,?)',title.trim(),dir,duration,syn,pic||'').lastInsertRowid
   for(let g of tags){
    run('INSERT OR IGNORE INTO genres(name) VALUES(?)',g)
    run('INSERT INTO movie_genres SELECT ?,id FROM genres WHERE name=?',id,g)
@@ -181,7 +183,7 @@ function build(file=':memory:',clock=Date.now,managerPassword=DEMO_PASSWORD,seed
    let h=k+1;run('INSERT INTO halls VALUES(?,1,?)',h,h+' 号'+v)
    for(let j=0;j<[80,70,60,30][k];j++)run('INSERT INTO seats VALUES(?,?,?)',h*100+j+1,h,String.fromCharCode(65+Math.floor(j/10))+String(j%10+1).padStart(2,'0'))
   })
-  ;[['霓虹回声','科幻 悬疑',128,'陈未'],['午夜放映室','惊悚 悬疑',112,'林砚'],['夏日过载','动画 青春',104,'周野'],['空白帧','剧情 文艺',96,'许默']].forEach(([title,genre,duration,director])=>movieSave({title,genre,duration,director}))
+  ;[['霓虹回声','科幻 悬疑',128,'陈未','暴雨后的霓虹街区，一段被噪声吞没的录音反复回响。年轻的声音修复师循着失真的回声，追查一场从未被记录的城市失踪案。'],['午夜放映室','惊悚 悬疑',112,'林砚','午夜零点，老影院最后一台胶片机自动转动，银幕上放映的却是观众从未拍过的明天。'],['夏日过载','动画 青春',104,'周野','盛夏热浪与失控的引擎声交织，一群少年在海边公路展开一场没有终点的竞速。'],['空白帧','剧情 文艺',96,'许默','一帧被故意留白的胶片，藏着剪辑师未完成的最后作品，也牵出被删去的记忆。']].forEach(([title,genre,duration,director,intro])=>movieSave({title,genre,duration,director,intro}))
   const seedMovies=JSON.parse(require('fs').readFileSync(path.join(__dirname,'../../database/seed/movies.json'),'utf8')).movies,importedId={}
   for(const m of seedMovies)importedId[m.id]=movieSave({title:m.title,genre:m.genre,duration:90,director:'',intro:m.synopsis||'',poster:'/'+m.poster})
   for(let j=0;j<3;j++)for(let k=0;k<4;k++){

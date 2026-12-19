@@ -52,6 +52,13 @@ const server=ctx.app.listen(0,'127.0.0.1',async()=>{
  await api('movie',{title:'试映',genre:'剧情',duration:90,director:'课程组'},manager,403)
  let f=await api('movie',{title:'试映',genre:'剧情',duration:90,director:'课程组'},admin)
  ok(f.id===43,'已有订单禁改场次，店长禁改影片库，管理员新增影片')
+ await api('movie',{id:f.id,title:'试映',genre:'剧情',duration:90,director:'课程组',poster:'javascript:alert(1)'},admin,400)
+ await api('movie',{id:f.id,title:'试映',genre:'剧情',duration:90,director:'课程组',poster:'/posters/642.png'},admin)
+ await api('movie',{id:f.id,title:'试映',genre:'剧情',duration:90,director:'课程组'},admin)
+ let pic1=ctx.db.prepare('SELECT poster FROM movies WHERE id=?').get(f.id).poster
+ await api('movie',{id:f.id,title:'试映',genre:'剧情',duration:90,director:'课程组',poster:''},admin)
+ let pic2=ctx.db.prepare('SELECT poster FROM movies WHERE id=?').get(f.id).poster
+ ok(pic1==='/posters/642.png'&&pic2==='','影片封面可新增编辑并校验地址')
  await api('cinema',{name:'二号店'},manager,403)
  let c=await api('cinema',{name:'光帧二号店',address:'测试路 2 号'},admin)
  await api('hall',{cinema:c.id,name:'测试厅',capacity:12},manager,403)
