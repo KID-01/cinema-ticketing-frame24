@@ -78,6 +78,18 @@ const server=ctx.app.listen(0,'127.0.0.1',async()=>{
  await api('refund',b,B,409);ok(await left()===59,'不足30分钟拒退')
  let z=await order([226]);ok(z.id!==o.id&&await left()===58,'退票后重新锁座')
  await api('logout',{},A);await api('orders',{},A,401);ok(true,'退出使会话失效')
+ const C1=(await reg('丙')).token,C2=(await api('login',{name:'丙',password:pass})).token
+ await api('password',{oldPassword:pass,newPassword:'NewPass@2026'},'',401)
+ await api('password',{oldPassword:'wrongpass',newPassword:'NewPass@2026'},C1,400)
+ await api('password',{oldPassword:pass,newPassword:'123'},C1,400)
+ await api('password',{oldPassword:pass,newPassword:pass},C1,400)
+ ok(true,'修改密码校验登录态、原密码、新密码强度及不可与原密码相同')
+ await api('password',{oldPassword:pass,newPassword:'NewPass@2026'},C1)
+ await api('orders',{},C2,401)
+ await api('login',{name:'丙',password:pass},'',401)
+ const C3=(await api('login',{name:'丙',password:'NewPass@2026'})).token
+ await api('orders',{},C1);await api('orders',{},C3)
+ ok(true,'修改密码后旧密码与他处会话失效，当前会话与新密码可用')
  await api('movieStatus',{id:1,status:'已下映'},manager,403)
  let delShow=await api('schedule',{movie:1,hall:h.id,price:5000,start:'2026-12-22T10:00'},admin)
  await api('scheduleDelete',{id:1},admin,409)

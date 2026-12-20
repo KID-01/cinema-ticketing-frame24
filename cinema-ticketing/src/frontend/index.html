@@ -326,6 +326,38 @@
     </div>
   </div>
 
+  <!-- 修改密码弹窗 -->
+  <div class="modal-mask" id="passwordModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="passwordTitle">
+      <button class="modal-close" type="button" data-act="closePassword" aria-label="关闭">×</button>
+      <div class="modal-head">
+        <span class="eyebrow">FRAME 24 <em>/ ACCOUNT SECURITY</em></span>
+        <h2 id="passwordTitle">修改密码</h2>
+        <p>验证原密码后设置新密码，修改成功后其他设备上的登录会话将失效。</p>
+      </div>
+      <form id="password" class="auth-form">
+        <label class="field">
+          <span>原密码</span>
+          <input name="oldPassword" type="password" required maxlength="128" autocomplete="current-password" placeholder="请输入当前密码">
+        </label>
+        <label class="field">
+          <span>新密码</span>
+          <input name="newPassword" type="password" required minlength="6" maxlength="128" autocomplete="new-password" placeholder="6～128 位字符">
+        </label>
+        <label class="field">
+          <span>确认新密码</span>
+          <input name="confirmPassword" type="password" required minlength="6" maxlength="128" autocomplete="new-password" placeholder="再次输入新密码">
+        </label>
+        <p class="auth-error" id="passwordError" role="alert"></p>
+        <div class="auth-actions">
+          <button class="btn btn-primary" type="submit">确认修改</button>
+          <button class="btn btn-ghost" type="button" data-act="closePassword">取消</button>
+        </div>
+        <p class="auth-note">新密码长度需为 6～128 位，且不能与原密码相同；修改后当前设备保持登录。</p>
+      </form>
+    </div>
+  </div>
+
   <!-- 影片详情弹窗 -->
   <div class="modal-mask" id="movieModal" hidden>
     <div class="modal-card movie-modal-card" role="dialog" aria-modal="true" aria-labelledby="movieModalTitle">

@@ -225,6 +225,18 @@ function build(file=':memory:',clock=Date.now,managerPassword=DEMO_PASSWORD,seed
     }
     if(a==='map')return all('SELECT v.seat,x.label,v.state FROM screening_seats v JOIN seats x ON x.id=v.seat WHERE v.show=? ORDER BY v.seat',b.show)
     check(u,'请先登录',401)
+    if(a==='password'){
+     const oldPw=b.oldPassword,newPw=b.newPassword
+     check(typeof oldPw==='string'&&oldPw.length>0,'请输入原密码')
+     check(typeof newPw==='string'&&newPw.length>=6&&newPw.length<=128,'新密码需为 6～128 位字符')
+     const row=get('SELECT salt,hash FROM users WHERE id=?',u.id)
+     check(row&&timingSafeEqual(row.hash,makeHash(oldPw,row.salt)),'原密码错误')
+     check(oldPw!==newPw,'新密码不能与原密码相同')
+     const salt=uid()
+     run('UPDATE users SET salt=?,hash=? WHERE id=?',salt,makeHash(newPw,salt),u.id)
+     run('DELETE FROM sessions WHERE user=? AND token<>?',u.id,token)
+     return {name:u.name}
+    }
     if(a==='reserve')return reserve(u.id,b.show,b.seats,now)
     if(a==='pay'||a==='refund')return finish(u.id,b.id,now,a==='refund')
     if(a==='orders')return orderView(all(orderQuery+' WHERE o.user=? ORDER BY o.created DESC',u.id))

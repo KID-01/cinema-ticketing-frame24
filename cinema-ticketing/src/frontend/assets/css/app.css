@@ -11,13 +11,25 @@
 .header-action {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
 .header-action .header-cta {
   appearance: none;
   white-space: nowrap;
+  padding: 9px 12px;
+  font-size: 12px;
+}
+
+@media (max-width: 1024px) {
+  .site-header .wrap {
+    gap: 14px;
+  }
+
+  .site-nav a {
+    padding: 8px 9px;
+  }
 }
 
 .user-chip {

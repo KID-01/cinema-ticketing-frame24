@@ -120,7 +120,7 @@ function renderNav(){
  $('#siteNav').innerHTML='<a href="#movies" data-nav="movies"><span>01</span>影片检索</a><a href="#booking" data-nav="booking"><span>02</span>选座购票</a><a href="#orders" data-nav="orders"><span>03</span>我的订单</a>'+(staff?'<a href="#admin" data-nav="admin"><span>04</span>'+adminLabel+'</a>':'')
  renderSideNav(staff,adminLabel)
  $('#headerAction').innerHTML=u
-  ?'<span class="user-chip"><svg><use href="#i-user"></use></svg>'+esc(u.name)+' · '+esc(u.role)+'</span><button class="header-cta ghost-cta" type="button" data-act="logout">退出</button>'
+  ?'<span class="user-chip"><svg><use href="#i-user"></use></svg>'+esc(u.name)+' · '+esc(u.role)+'</span><button class="header-cta ghost-cta" type="button" data-act="openPassword">修改密码</button><button class="header-cta ghost-cta" type="button" data-act="logout">退出</button>'
   :'<button class="header-cta" type="button" data-act="login"><svg><use href="#i-user"></use></svg>登录 / 注册</button>'
  const hashKey=location.hash.replace('#','')
  setActiveNav(MODULE_IDS.includes(hashKey)?hashKey:'')
@@ -529,6 +529,12 @@ function openAuth(){
  setTimeout(()=>$('#auth').elements.name.focus(),30)
 }
 function closeAuth(){$('#authModal').hidden=true;$('#authError').textContent=''}
+function openPassword(){
+ if(!state.all.user)return openAuth()
+ const m=$('#passwordModal');m.hidden=false;$('#passwordError').textContent='';$('#password').reset()
+ setTimeout(()=>$('#password').elements.oldPassword.focus(),30)
+}
+function closePassword(){$('#passwordModal').hidden=true;$('#passwordError').textContent=''}
 
 async function selectShow(id){
  if(state.currentShow!==id){
@@ -632,6 +638,7 @@ function tickCountdowns(){
 
 document.addEventListener('click',async e=>{
  if(e.target.id==='authModal'){closeAuth();return}
+ if(e.target.id==='passwordModal'){closePassword();return}
  if(e.target.id==='movieModal'){closeMovie();return}
  if(e.target.closest('.side-nav-top')){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});return}
  const nav=e.target.closest('[data-nav]')
@@ -668,6 +675,8 @@ document.addEventListener('click',async e=>{
   if(ds.refund){if(!confirm('确认整单退票？全部电子票将失效。'))return;await refundOrder(ds.refund);return}
   if(ds.act==='login'){openAuth();return}
   if(ds.act==='closeAuth'){closeAuth();return}
+  if(ds.act==='openPassword'){openPassword();return}
+  if(ds.act==='closePassword'){closePassword();return}
   if(ds.act==='logout'){await logout();return}
   if(ds.act==='resetFilters'){state.filters={q:'',genre:'',date:'',price:'',hall:'',cinema:''};await runFilters();return}
   if(ds.act==='resetScheduleFilters'){
@@ -699,6 +708,18 @@ $('#movieSearch').addEventListener('keydown',e=>{
 
 document.addEventListener('submit',async e=>{
  const f=e.target,id=f.getAttribute('id')
+ if(id==='password'){
+  e.preventDefault()
+  const b=Object.fromEntries(new FormData(f)),errEl=$('#passwordError')
+  errEl.textContent=''
+  if(b.newPassword!==b.confirmPassword){errEl.textContent='两次输入的新密码不一致';return}
+  try{
+   await api('password',{oldPassword:b.oldPassword,newPassword:b.newPassword})
+   f.reset();closePassword()
+   toast('密码修改成功，其他设备需使用新密码重新登录')
+  }catch(err){errEl.textContent=err.message}
+  return
+ }
  if(id!=='auth')return
  e.preventDefault()
  const b=Object.fromEntries(new FormData(f)),action=e.submitter?e.submitter.value:'login'
@@ -716,6 +737,7 @@ document.addEventListener('submit',async e=>{
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape')return
  if(!$('#authModal').hidden)closeAuth()
+ if(!$('#passwordModal').hidden)closePassword()
  if(!$('#movieModal').hidden)closeMovie()
 })
 const bgm=$('#bgm')
