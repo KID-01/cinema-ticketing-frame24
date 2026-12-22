@@ -38,7 +38,7 @@
   gap: 7px;
   padding: 8px 12px;
   border: 1px solid var(--line-strong);
-  background: rgba(10, 12, 14, 0.7);
+  background: rgba(var(--bg-rgb), 0.7);
   font-size: 12px;
   color: #dfe2d8;
   white-space: nowrap;
@@ -51,7 +51,7 @@
 }
 
 .header-cta.ghost-cta {
-  background: rgba(12, 14, 17, 0.72);
+  background: rgba(var(--wash-rgb), 0.72);
   color: var(--text);
   border-color: var(--line-strong);
 }
@@ -98,7 +98,7 @@ button.chip.is-active {
   margin-top: 22px;
   padding: 34px 24px;
   border: 1px dashed var(--line-strong);
-  background: rgba(15, 18, 21, 0.72);
+  background: rgba(var(--card-rgb), 0.72);
   text-align: center;
 }
 
@@ -199,14 +199,14 @@ button.chip.is-active {
 }
 
 .showtime:hover {
-  border-color: rgba(214, 255, 63, 0.65);
-  background: rgba(214, 255, 63, 0.08);
+  border-color: rgba(var(--accent-rgb), 0.65);
+  background: rgba(var(--accent-rgb), 0.08);
   transform: translateX(2px);
 }
 
 .showtime.is-active {
   border-color: var(--lime);
-  background: rgba(214, 255, 63, 0.13);
+  background: rgba(var(--accent-rgb), 0.13);
 }
 
 button.movie-cta {
@@ -219,7 +219,7 @@ button.movie-cta {
 
 button.movie-cta.is-active {
   color: var(--lime);
-  border-color: rgba(214, 255, 63, 0.45);
+  border-color: rgba(var(--accent-rgb), 0.45);
 }
 
 /* ---------- 影片检索分页 ---------- */
@@ -236,7 +236,7 @@ button.movie-cta.is-active {
   margin-top: 22px;
   padding: 12px 16px;
   border: 1px solid var(--line-strong);
-  background: rgba(15, 18, 21, 0.72);
+  background: rgba(var(--card-rgb), 0.72);
   clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
 }
 
@@ -275,7 +275,7 @@ button.movie-cta.is-active {
 .pager-btn:hover:not(:disabled) {
   border-color: var(--lime);
   color: var(--lime);
-  background: rgba(214, 255, 63, 0.07);
+  background: rgba(var(--accent-rgb), 0.07);
 }
 
 .pager-btn:disabled {
@@ -487,7 +487,7 @@ button.ticket-cta:disabled {
 /* ---------- 遮罩面板 / 管理后台 ---------- */
 .panel {
   border: 1px solid var(--line-strong);
-  background: linear-gradient(180deg, rgba(23, 27, 32, 0.94), rgba(14, 16, 19, 0.94));
+  background: linear-gradient(180deg, rgba(var(--panel-rgb), 0.94), rgba(var(--panel-deep-rgb), 0.94));
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
   clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
 }
@@ -567,7 +567,7 @@ button.ticket-cta:disabled {
 
 .admin-card {
   border: 1px solid var(--line-strong);
-  background: linear-gradient(180deg, rgba(23, 27, 32, 0.94), rgba(14, 16, 19, 0.94));
+  background: linear-gradient(180deg, rgba(var(--panel-rgb), 0.94), rgba(var(--panel-deep-rgb), 0.94));
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
   overflow: hidden;
 }
@@ -614,7 +614,7 @@ button.ticket-cta:disabled {
 .field textarea {
   width: 100%;
   border: 1px solid var(--line-strong);
-  background: rgba(6, 7, 9, 0.72);
+  background: rgba(var(--wash-rgb), 0.72);
   color: var(--text);
   padding: 9px 10px;
   font: inherit;
@@ -654,7 +654,7 @@ button.ticket-cta:disabled {
   gap: 12px;
   padding: 10px;
   border: 1px dashed var(--line-strong);
-  background: rgba(6, 7, 9, 0.4);
+  background: rgba(var(--wash-rgb), 0.4);
 }
 
 .poster-preview img {
@@ -663,7 +663,7 @@ button.ticket-cta:disabled {
   height: 80px;
   object-fit: cover;
   border: 1px solid var(--line-strong);
-  background: #0b0d10;
+  background: var(--deep);
   flex-shrink: 0;
 }
 
@@ -726,7 +726,7 @@ table.data tr:last-child td {
 }
 
 table.data tbody tr:hover td {
-  background: rgba(214, 255, 63, 0.05);
+  background: rgba(var(--accent-rgb), 0.05);
 }
 
 .admin-empty {
@@ -744,7 +744,7 @@ table.data tbody tr:hover td {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #14171b;
+  background: var(--panel);
 }
 
 .table-actions {
@@ -769,13 +769,13 @@ table.data tbody tr:hover td {
 .table-btn:hover:not(:disabled) {
   border-color: var(--lime);
   color: var(--lime);
-  background: rgba(214, 255, 63, 0.08);
+  background: rgba(var(--accent-rgb), 0.08);
 }
 
 .table-btn.danger:hover:not(:disabled) {
   border-color: var(--orange);
   color: #ff9a76;
-  background: rgba(255, 106, 61, 0.1);
+  background: rgba(var(--orange-rgb), 0.1);
 }
 
 .table-btn:disabled {
@@ -786,8 +786,8 @@ table.data tbody tr:hover td {
 .status-tag {
   display: inline-block;
   padding: 2px 8px;
-  border: 1px solid rgba(214, 255, 63, 0.45);
-  background: rgba(214, 255, 63, 0.1);
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
+  background: rgba(var(--accent-rgb), 0.1);
   color: var(--lime);
   font-family: var(--font-mono);
   font-size: 10px;
@@ -819,7 +819,7 @@ table.data tbody tr:hover td {
   height: 36px;
   padding: 0 10px;
   border: 1px solid var(--line-strong);
-  background: rgba(6, 7, 9, 0.72);
+  background: rgba(var(--wash-rgb), 0.72);
 }
 
 .schedule-search:focus-within {
@@ -870,7 +870,7 @@ table.data tbody tr:hover td {
   width: 100%;
   border: 1px solid var(--line-strong);
   border-radius: 0;
-  background: rgba(6, 7, 9, 0.72);
+  background: rgba(var(--wash-rgb), 0.72);
   color: var(--text);
   color-scheme: dark;
   padding: 8px;
@@ -897,7 +897,7 @@ table.data tbody tr:hover td {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(3, 4, 6, 0.78);
+  background: rgba(var(--bg-rgb), 0.78);
   backdrop-filter: blur(6px);
 }
 
@@ -905,7 +905,7 @@ table.data tbody tr:hover td {
   position: relative;
   width: min(100%, 440px);
   border: 1px solid var(--line-strong);
-  background: linear-gradient(180deg, rgba(23, 27, 32, 0.98), rgba(11, 13, 16, 0.98));
+  background: linear-gradient(180deg, rgba(var(--panel-rgb), 0.98), rgba(var(--panel-deep-rgb), 0.98));
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
   padding: 24px 24px 22px;
@@ -918,7 +918,7 @@ table.data tbody tr:hover td {
   top: 0;
   width: 4px;
   height: 100%;
-  background: linear-gradient(180deg, var(--lime), rgba(214, 255, 63, 0.08));
+  background: linear-gradient(180deg, var(--lime), rgba(var(--accent-rgb), 0.08));
 }
 
 .modal-close {
@@ -1039,7 +1039,7 @@ table.data tbody tr:hover td {
   gap: 4px;
   padding: 10px 8px 8px;
   border: 1px solid var(--line-strong);
-  background: rgba(9, 11, 13, 0.84);
+  background: rgba(var(--bg-rgb), 0.84);
   backdrop-filter: blur(12px);
   box-shadow: 0 14px 38px rgba(0, 0, 0, 0.5);
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
@@ -1080,8 +1080,8 @@ table.data tbody tr:hover td {
 
 .side-nav a:hover {
   color: #fff;
-  border-color: rgba(214, 255, 63, 0.4);
-  background: rgba(214, 255, 63, 0.08);
+  border-color: rgba(var(--accent-rgb), 0.4);
+  background: rgba(var(--accent-rgb), 0.08);
 }
 
 .side-nav a.is-active {
@@ -1093,7 +1093,7 @@ table.data tbody tr:hover td {
 }
 
 .side-nav a.is-active .sn-num {
-  color: rgba(10, 11, 13, 0.72);
+  color: rgba(var(--bg-rgb), 0.72);
 }
 
 .side-nav-sep {
@@ -1113,8 +1113,8 @@ table.data tbody tr:hover td {
 
 .side-nav a.side-nav-top:hover {
   color: var(--lime);
-  border-color: rgba(214, 255, 63, 0.4);
-  background: rgba(214, 255, 63, 0.08);
+  border-color: rgba(var(--accent-rgb), 0.4);
+  background: rgba(var(--accent-rgb), 0.08);
 }
 
 .side-nav a.side-nav-top:hover .sn-num {
@@ -1257,7 +1257,7 @@ button.movie-poster {
   padding: 0;
   border: 0;
   border-bottom: 1px solid var(--line);
-  background: #0b0d10;
+  background: var(--deep);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -1298,8 +1298,8 @@ button.movie-poster {
 
 .showtimes-more:hover {
   color: var(--lime);
-  border-color: rgba(214, 255, 63, 0.55);
-  background: rgba(214, 255, 63, 0.06);
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: rgba(var(--accent-rgb), 0.06);
 }
 
 /* ---------- 选座区影片详情按钮 ---------- */
@@ -1319,7 +1319,7 @@ button.movie-poster {
 }
 
 .ticket-detail-btn:hover {
-  background: #0a0b0d;
+  background: var(--ink);
   color: var(--lime);
 }
 
@@ -1342,7 +1342,7 @@ button.movie-poster {
   aspect-ratio: 3 / 4;
   overflow: hidden;
   border: 1px solid var(--line-strong);
-  background: #0b0d10;
+  background: var(--deep);
 }
 
 .movie-detail-poster img {
@@ -1360,7 +1360,7 @@ button.movie-poster {
   font-size: 30px;
   line-height: 1.1;
   letter-spacing: 0.02em;
-  color: #f4f5ee;
+  color: var(--text);
 }
 
 .movie-detail-meta {
@@ -1437,8 +1437,8 @@ button.movie-poster {
 }
 
 .detail-chip:hover {
-  border-color: rgba(214, 255, 63, 0.55);
-  color: #f4f5ee;
+  border-color: rgba(var(--accent-rgb), 0.55);
+  color: var(--text);
 }
 
 .detail-chip.is-active {
@@ -1492,7 +1492,7 @@ button.movie-poster {
   height: 44px;
   appearance: none;
   border: 1px solid var(--line-strong);
-  background: rgba(9, 11, 13, 0.84);
+  background: rgba(var(--bg-rgb), 0.84);
   backdrop-filter: blur(12px);
   color: #c9cdd2;
   cursor: pointer;
@@ -1515,7 +1515,7 @@ button.movie-poster {
   border-color: var(--lime);
   background: var(--lime);
   color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(214, 255, 63, 0.14), 0 10px 28px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14), 0 10px 28px rgba(0, 0, 0, 0.45);
 }
 
 .music-toggle.is-playing svg {

@@ -12,6 +12,13 @@ const MOVIE_META={
 const PRICE_OPTIONS=[['','全部票价'],['0,3000','¥30 以下'],['3000,5000','¥30 - 49'],['5000,8000','¥50 - 79'],['8000,1000001','¥80 以上']]
 const STAFF=['影院店长','平台管理员']
 const MARQUEE_ITEMS=['NOW SHOWING','在线选座','实时余票','退票无忧','多厅可选','综合检索']
+const THEME_KEY='frame24-theme'
+const THEMES=[
+ {id:'neon',name:'霓虹暗夜',en:'NEON NIGHT',desc:'暗夜荧光',colors:['#07080a','#d6ff3f','#ff6a3d']},
+ {id:'tiger',name:'虎啸有凤生',en:'TIGER ROAR',desc:'暖阳国潮',colors:['#f7a83c','#e6492c','#3fc3b0']},
+ {id:'dream',name:'失梦者奇谭',en:'DREAM TALES',desc:'幻梦霓虹',colors:['#0a0818','#ff63b5','#57dcff']},
+ {id:'sunset',name:'新艾利都日落时',en:'SUNSET CITY',desc:'晴空落日',colors:['#58c7ff','#ff8a3c','#ff5646']},
+]
 const TIME_SLOTS=Array.from({length:30},(_,i)=>{const m=9*60+i*30;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')})
 const PAGE_SIZE=12
 
@@ -136,6 +143,29 @@ function renderSideNav(staff,adminLabel){
   +'<a class="side-nav-top" href="#top" title="回到顶部"><span class="sn-num">↑</span><span class="sn-label">回到顶部</span></a>')
 }
 function setActiveNav(key){$$('#siteNav a, #sideNav a[data-nav]').forEach(a=>a.classList.toggle('is-active',!!key&&a.dataset.nav===key))}
+function currentTheme(){const t=document.documentElement.dataset.theme;return THEMES.some(x=>x.id===t)?t:'neon'}
+function renderThemeMenu(){
+ const el=$('#themeMenu');if(!el)return
+ const cur=currentTheme()
+ setHTML(el,'<span class="theme-menu-head" aria-hidden="true">THEME / 切换主题</span>'+THEMES.map(t=>
+  '<button type="button" class="theme-option'+(t.id===cur?' is-active':'')+'" data-theme-opt="'+t.id+'" role="menuitemradio" aria-checked="'+(t.id===cur?'true':'false')+'">'
+  +'<span class="theme-swatch" aria-hidden="true">'+t.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span>'
+  +'<span class="theme-info"><b>'+esc(t.name)+'</b><em>'+esc(t.en+' · '+t.desc)+'</em></span>'
+  +'<span class="theme-check" aria-hidden="true">'+(t.id===cur?'✓':'')+'</span></button>').join(''))
+}
+function applyTheme(id,{persist=true,announce=false}={}){
+ const t=THEMES.find(x=>x.id===id)||THEMES[0]
+ document.documentElement.dataset.theme=t.id
+ if(persist){try{localStorage.setItem(THEME_KEY,t.id)}catch{}}
+ renderThemeMenu()
+ if(announce)toast('已切换主题：'+t.name)
+}
+function setThemeMenu(open){
+ const menu=$('#themeMenu'),btn=$('#themeToggle');if(!menu||!btn)return
+ menu.hidden=!open
+ btn.setAttribute('aria-expanded',open?'true':'false')
+ if(open)renderThemeMenu()
+}
 function updateScrollSpy(){
  spyRaf=0
  const items=MODULE_IDS.map(id=>({id,el:document.getElementById(id)})).filter(x=>x.el&&!x.el.hidden)
@@ -639,6 +669,7 @@ function tickCountdowns(){
 }
 
 document.addEventListener('click',async e=>{
+ if(!e.target.closest('#themeDock'))setThemeMenu(false)
  if(e.target.id==='authModal'){closeAuth();return}
  if(e.target.id==='passwordModal'){closePassword();return}
  if(e.target.id==='movieModal'){closeMovie();return}
@@ -655,6 +686,8 @@ document.addEventListener('click',async e=>{
   if(ds.mdetailCinema!==undefined){state.movieDetail.cinema=ds.mdetailCinema;renderMovieModal();return}
   if(ds.mdetailDate!==undefined){state.movieDetail.date=ds.mdetailDate;renderMovieModal();return}
   if(ds.act==='closeMovie'){closeMovie();return}
+  if(ds.themeOpt){applyTheme(ds.themeOpt,{announce:true});setThemeMenu(false);return}
+  if(ds.act==='toggleThemeMenu'){setThemeMenu($('#themeMenu').hidden);return}
   if(ds.act==='toggleMusic'){await toggleMusic();return}
   if(ds.filter!==undefined){
    state.filters[ds.filter]=ds.value||''
@@ -742,6 +775,7 @@ document.addEventListener('keydown',e=>{
  if(!$('#authModal').hidden)closeAuth()
  if(!$('#passwordModal').hidden)closePassword()
  if(!$('#movieModal').hidden)closeMovie()
+ setThemeMenu(false)
 })
 const bgm=$('#bgm')
 function syncMusicBtn(){
@@ -761,6 +795,6 @@ if(bgm){bgm.volume=0.75;bgm.addEventListener('play',syncMusicBtn);bgm.addEventLi
 setInterval(tickCountdowns,1000)
 
 ;(async()=>{
- buildMarquee();renderNav()
+ buildMarquee();renderNav();renderThemeMenu()
  try{await refreshAll()}catch(err){toast(err.message,true);renderNav();renderOrders();renderAdmin()}
 })()

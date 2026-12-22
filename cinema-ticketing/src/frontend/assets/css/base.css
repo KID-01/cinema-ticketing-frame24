@@ -20,6 +20,16 @@
   --muted: #8e959c;
   --line: rgba(255, 255, 255, 0.13);
   --line-strong: rgba(255, 255, 255, 0.24);
+  --deep: #0b0d10;
+  --accent-rgb: 214, 255, 63;
+  --bg-rgb: 7, 8, 10;
+  --panel-rgb: 23, 27, 32;
+  --panel-deep-rgb: 14, 16, 19;
+  --card-rgb: 15, 18, 21;
+  --wash-rgb: 6, 7, 9;
+  --pink-rgb: 255, 79, 150;
+  --orange-rgb: 255, 106, 61;
+  --cyan-rgb: 63, 224, 255;
   --font-display: "Bahnschrift", "DIN Alternate", "Arial Narrow", "Impact", "Microsoft YaHei", sans-serif;
   --font-body: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
   --font-mono: "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
@@ -55,7 +65,7 @@ body {
   z-index: -3;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(7, 8, 10, 0.08) 0%, rgba(7, 8, 10, 0.58) 46%, rgba(7, 8, 10, 0.94) 72%, #07080a 100%),
+    linear-gradient(180deg, rgba(var(--bg-rgb), 0.08) 0%, rgba(var(--bg-rgb), 0.58) 46%, rgba(var(--bg-rgb), 0.94) 72%, var(--bg) 100%),
     url("../bg/zzz-bg.png") center top / cover no-repeat;
 }
 
@@ -65,9 +75,9 @@ body {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(560px 420px at 78% 16%, rgba(214, 255, 63, 0.13), transparent 68%),
-    radial-gradient(520px 380px at 8% 42%, rgba(255, 79, 150, 0.10), transparent 70%),
-    radial-gradient(700px 500px at 50% 88%, rgba(63, 224, 255, 0.07), transparent 72%);
+    radial-gradient(560px 420px at 78% 16%, rgba(var(--accent-rgb), 0.13), transparent 68%),
+    radial-gradient(520px 380px at 8% 42%, rgba(var(--pink-rgb), 0.10), transparent 70%),
+    radial-gradient(700px 500px at 50% 88%, rgba(var(--cyan-rgb), 0.07), transparent 72%);
 }
 
 .bg-scan {
@@ -132,7 +142,7 @@ button {
   position: relative;
   z-index: 20;
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(7, 8, 10, 0.78), rgba(7, 8, 10, 0.32));
+  background: linear-gradient(180deg, rgba(var(--bg-rgb), 0.78), rgba(var(--bg-rgb), 0.32));
   backdrop-filter: blur(10px);
 }
 
@@ -288,7 +298,7 @@ button {
   gap: 10px;
   padding: 7px 14px;
   border: 1px solid var(--line-strong);
-  background: rgba(10, 12, 14, 0.66);
+  background: rgba(var(--bg-rgb), 0.66);
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.14em;
@@ -299,7 +309,7 @@ button {
   width: 8px;
   height: 8px;
   background: var(--lime);
-  box-shadow: 0 0 0 3px rgba(214, 255, 63, 0.22);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.22);
   animation: pulse 2s ease-in-out infinite;
 }
 
@@ -333,13 +343,13 @@ button {
 }
 
 .hero h1 .fill {
-  color: #f5f6ef;
+  color: var(--text);
   text-shadow: 5px 5px 0 rgba(0, 0, 0, 0.85);
 }
 
 .hero h1 .neon {
   color: var(--lime);
-  text-shadow: 5px 5px 0 #000, 9px 9px 0 rgba(255, 106, 61, 0.9);
+  text-shadow: 5px 5px 0 #000, 9px 9px 0 rgba(var(--orange-rgb), 0.9);
 }
 
 .hero h1 .ghost {
@@ -404,7 +414,7 @@ button {
 }
 
 .btn-ghost {
-  background: rgba(12, 14, 17, 0.72);
+  background: rgba(var(--wash-rgb), 0.72);
   color: var(--text);
   border-color: var(--line-strong);
 }
@@ -487,7 +497,7 @@ button {
   top: 2%;
   font-family: var(--font-mono);
   font-size: 26px;
-  color: rgba(214, 255, 63, 0.55);
+  color: rgba(var(--accent-rgb), 0.55);
 }
 
 .hero-poster-wrap {
@@ -502,7 +512,7 @@ button {
   inset: 10px -16px -14px 18px;
   border: 2px solid var(--pink);
   transform: rotate(-3.4deg);
-  background: repeating-linear-gradient(-45deg, rgba(255, 79, 150, 0.16) 0 8px, transparent 8px 16px);
+  background: repeating-linear-gradient(-45deg, rgba(var(--pink-rgb), 0.16) 0 8px, transparent 8px 16px);
   z-index: 0;
 }
 
@@ -510,8 +520,8 @@ button {
   position: relative;
   z-index: 1;
   border: 2px solid #000;
-  background: #0b0b14;
-  box-shadow: 14px 14px 0 rgba(214, 255, 63, 0.92), 14px 14px 0 2px #000;
+  background: var(--deep);
+  box-shadow: 14px 14px 0 rgba(var(--accent-rgb), 0.92), 14px 14px 0 2px #000;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%);
 }
 
@@ -758,7 +768,7 @@ button {
   position: relative;
   margin-top: 84px;
   border-top: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(8, 9, 11, 0.55), #050607 70%);
+  background: linear-gradient(180deg, rgba(var(--bg-rgb), 0.55), var(--bg) 70%);
   overflow: hidden;
 }
 
@@ -771,14 +781,14 @@ button {
   line-height: 0.86;
   letter-spacing: 0.02em;
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(214, 255, 63, 0.28);
+  -webkit-text-stroke: 1.5px rgba(var(--accent-rgb), 0.28);
   white-space: nowrap;
   padding-top: 38px;
   user-select: none;
 }
 
 .footer-big b {
-  color: rgba(214, 255, 63, 0.9);
+  color: rgba(var(--accent-rgb), 0.9);
   -webkit-text-stroke: 0;
 }
 
