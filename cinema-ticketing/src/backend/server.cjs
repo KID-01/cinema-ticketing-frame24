@@ -27,6 +27,7 @@ function build(file=':memory:',clock=Date.now,managerPassword=DEMO_PASSWORD,seed
  function create(movie,hall,start,price,id=0){
   let m=get('SELECT * FROM movies WHERE id=?',movie)
   check(m&&get('SELECT id FROM halls WHERE id=?',hall)&&Number.isSafeInteger(price)&&price>0&&price<=1000000&&Number.isFinite(start)&&start>clock(),'排片参数无效')
+  check(m.status!=='已下映','影片已下映，不可排片',409)
   let end=start+(m.duration+15)*60000
   let clash=all('SELECT * FROM screenings WHERE hall=? AND id<>?',hall,id).find(s=>overlap(start,end,s.start,s.end))
   check(!clash,'时段冲突，请避开已有场次及清场时间',409)
@@ -38,21 +39,21 @@ function build(file=':memory:',clock=Date.now,managerPassword=DEMO_PASSWORD,seed
   run("INSERT INTO screening_seats(show,seat,state) SELECT ?,id,'可售' FROM seats WHERE hall=?",id,hall)
   return id
  }
- function movieSave({title,genre,duration,director='',intro='',poster,id=0}){
+ function movieSave({title,genre,duration,director='',intro,poster,id=0}){
   const dir=typeof director==='string'?director.trim():''
-  const syn=typeof intro==='string'?intro.trim():''
+  const syn=intro===undefined?null:(typeof intro==='string'?intro.trim():'')
   const pic=typeof poster==='string'?poster.trim():null
   check(pic===null||pic===''||(/^(\/(?!\/)|https?:\/\/)[^\s"'<>]*$/i.test(pic)&&pic.length<=300),'封面地址需以 / 或 http(s):// 开头')
-  check(typeof title==='string'&&title.trim()&&typeof genre==='string'&&genre.trim()&&dir.length<=40&&Number.isInteger(duration)&&duration>0&&duration<=600,'影片资料无效')
+  check(typeof title==='string'&&title.trim()&&typeof genre==='string'&&genre.trim()&&dir.length<=40&&Number.isInteger(duration)&&duration>0&&duration<=600&&(syn===null||syn.length<=500),'影片资料无效')
   const tags=[...new Set(genre.split(/[、,，\s]+/).filter(Boolean))]
   check(tags.length,'类型不能为空')
   if(id){
    check(get('SELECT * FROM movies WHERE id=?',id),'影片不存在')
    check(!get('SELECT id FROM screenings WHERE movie=?',id)||get('SELECT duration FROM movies WHERE id=?',id).duration===duration,'已排片的影片不可变更片长')
-   if(pic===null)run('UPDATE movies SET title=?,director=?,duration=? WHERE id=?',title.trim(),dir,duration,id)
-   else run('UPDATE movies SET title=?,director=?,duration=?,poster=? WHERE id=?',title.trim(),dir,duration,pic,id)
+   if(pic===null)run('UPDATE movies SET title=?,director=?,duration=?,intro=COALESCE(?,intro) WHERE id=?',title.trim(),dir,duration,syn,id)
+   else run('UPDATE movies SET title=?,director=?,duration=?,intro=COALESCE(?,intro),poster=? WHERE id=?',title.trim(),dir,duration,syn,pic,id)
    run('DELETE FROM movie_genres WHERE movie=?',id)
-  }else id=run('INSERT INTO movies(title,director,duration,intro,poster) VALUES(?,?,?,?,?)',title.trim(),dir,duration,syn,pic||'').lastInsertRowid
+  }else id=run('INSERT INTO movies(title,director,duration,intro,poster) VALUES(?,?,?,?,?)',title.trim(),dir,duration,syn||'',pic||'').lastInsertRowid
   for(let g of tags){
    run('INSERT OR IGNORE INTO genres(name) VALUES(?)',g)
    run('INSERT INTO movie_genres SELECT ?,id FROM genres WHERE name=?',id,g)
@@ -198,14 +199,22 @@ function build(file=':memory:',clock=Date.now,managerPassword=DEMO_PASSWORD,seed
  app.use(express.static(path.join(__dirname,'../frontend')))
  const movies=()=>all("SELECT m.*,group_concat(g.name,'、') genre FROM movies m JOIN movie_genres x ON x.movie=m.id JOIN genres g ON g.id=x.genre GROUP BY m.id")
  const orderQuery="SELECT o.*,u.name userName,m.title,s.start,h.name hallName,c.name cinemaName FROM orders o JOIN users u ON u.id=o.user JOIN screenings s ON s.id=o.show JOIN movies m ON m.id=s.movie JOIN halls h ON h.id=s.hall JOIN cinemas c ON c.id=h.cinema"
- const orderView=rows=>rows.map(o=>({...o,items:all('SELECT s.label,i.price,t.id ticket,t.valid FROM order_items i JOIN seats s ON s.id=i.seat LEFT JOIN tickets t ON t.item=i.id WHERE i.oid=?',o.id),refund:get('SELECT * FROM refunds WHERE oid=?',o.id)}))
+ const orderView=rows=>{
+  if(!rows.length)return []
+  const ids=rows.map(o=>o.id),marks=ids.map(()=>'?').join(',')
+  const items=all(`SELECT i.oid,s.label,i.price,t.id ticket,t.valid FROM order_items i JOIN seats s ON s.id=i.seat LEFT JOIN tickets t ON t.item=i.id WHERE i.oid IN (${marks}) ORDER BY i.id`,...ids)
+  const itemsBy=new Map(),refundsBy=new Map(all(`SELECT * FROM refunds WHERE oid IN (${marks})`,...ids).map(r=>[r.oid,r]))
+  for(const {oid,...item} of items){if(!itemsBy.has(oid))itemsBy.set(oid,[]);itemsBy.get(oid).push(item)}
+  return rows.map(o=>({...o,items:itemsBy.get(o.id)||[],refund:refundsBy.get(o.id)}))
+ }
+ const READ_ACTIONS=new Set(['list','map','orders','schedules','stats','allorders'])
+ const sweep=t=>{if(get("SELECT 1 x FROM orders WHERE state='待支付' AND untilTime<=? UNION ALL SELECT 1 x FROM screening_seats WHERE state='已锁定' AND untilTime<=? LIMIT 1",t,t))tx(()=>expire(t))}
  app.post('/api/:action',(req,res,next)=>{
   try{
-   const b=req.body||{},a=req.params.action,token=req.get('X-Session')||'',t=clock()
-   tx(()=>expire(t))
-   const u=get('SELECT u.id,u.name,u.role FROM sessions s JOIN users u ON u.id=s.user WHERE s.token=? AND s.expires>?',token,t)
-   const result=tx(()=>{
-    const now=clock();expire(now)
+   const b=req.body||{},a=req.params.action,token=req.get('X-Session')||'',now=clock()
+   sweep(now)
+   const u=get('SELECT u.id,u.name,u.role FROM sessions s JOIN users u ON u.id=s.user WHERE s.token=? AND s.expires>?',token,now)
+   const handle=()=>{
     if(['login','register'].includes(a)){
      const name=String(b.name||'').trim(),pw=b.password
      check(name.length>0&&name.length<=32&&typeof pw==='string'&&pw.length>=6&&pw.length<=128,'用户名 1～32 字，密码 6～128 字')
@@ -219,8 +228,12 @@ function build(file=':memory:',clock=Date.now,managerPassword=DEMO_PASSWORD,seed
     if(a==='list'){
      const lo=b.min??0,hi=b.max??1000001
      check(Number.isSafeInteger(lo)&&lo>=0&&Number.isSafeInteger(hi)&&lo<hi,'票价范围无效')
-     const ms=movies()
-     const shows=all("SELECT s.*,h.name hallName,h.cinema cinema,c.name cinemaName,sum(ss.state='可售') remaining,sum(ss.state='已售') sold,sum(ss.state='已锁定') locked,count(*) capacity FROM screenings s JOIN halls h ON s.hall=h.id JOIN cinemas c ON c.id=h.cinema JOIN screening_seats ss ON ss.show=s.id GROUP BY s.id ORDER BY s.start,s.id").filter(s=>{const m=ms.find(m=>m.id===s.movie);return s.start>now&&m.status==='在映'&&s.price>=lo&&s.price<hi&&(!b.date||day(s.start)===b.date)&&(!b.hall||s.hall===b.hall)&&(!b.cinema||s.cinema===+b.cinema)&&(!b.genre||m.genre.split('、').includes(b.genre))})
+     const ms=movies(),where=['s.start>?',"m.status='在映'",'s.price>=?','s.price<?'],params=[now,lo,hi]
+     if(b.date){where.push("date(s.start/1000,'unixepoch','+8 hours')=?");params.push(b.date)}
+     if(b.hall){where.push('s.hall=?');params.push(b.hall)}
+     if(b.cinema){where.push('h.cinema=?');params.push(+b.cinema)}
+     if(b.genre){where.push('EXISTS (SELECT 1 FROM movie_genres mx JOIN genres gx ON gx.id=mx.genre WHERE mx.movie=m.id AND gx.name=?)');params.push(b.genre)}
+     const shows=all("SELECT s.*,h.name hallName,h.cinema cinema,c.name cinemaName,sum(ss.state='可售') remaining,sum(ss.state='已售') sold,sum(ss.state='已锁定') locked,count(*) capacity FROM screenings s JOIN halls h ON s.hall=h.id JOIN cinemas c ON c.id=h.cinema JOIN movies m ON m.id=s.movie JOIN screening_seats ss ON ss.show=s.id WHERE "+where.join(' AND ')+" GROUP BY s.id ORDER BY s.start,s.id",...params)
      return {shows,movies:ms,halls:all('SELECT h.id,h.cinema,h.name,c.name cinemaName,(SELECT count(*) FROM seats WHERE hall=h.id) capacity FROM halls h JOIN cinemas c ON c.id=h.cinema ORDER BY h.id'),cinemas:all('SELECT * FROM cinemas ORDER BY id'),user:u,now}
     }
     if(a==='map')return all('SELECT v.seat,x.label,v.state FROM screening_seats v JOIN seats x ON x.id=v.seat WHERE v.show=? ORDER BY v.seat',b.show)
@@ -256,12 +269,12 @@ function build(file=':memory:',clock=Date.now,managerPassword=DEMO_PASSWORD,seed
     if(a==='stats')return all("SELECT s.id,s.start,m.title,h.name hallName,sum(ss.state='已售') sold,sum(ss.state='已锁定') locked,sum(ss.state='已售')*s.price revenue FROM screenings s JOIN screening_seats ss ON ss.show=s.id JOIN movies m ON m.id=s.movie JOIN halls h ON h.id=s.hall GROUP BY s.id ORDER BY s.start")
     if(a==='allorders')return orderView(all(orderQuery+' ORDER BY o.created DESC'))
     check(false,'无此操作',404)
-   })
-   res.json(result)
+   }
+   res.json(READ_ACTIONS.has(a)?handle():tx(handle))
   }catch(e){next(e)}
  })
  app.use((err,req,res,next)=>res.status(err.status||500).json({error:err.status?err.message:'请求失败，请核对输入'}))
- const job=setInterval(()=>tx(()=>expire(clock())),15000);job.unref()
+ const job=setInterval(()=>sweep(clock()),15000);job.unref()
  return {app,db,close(){clearInterval(job);db.close()}}
 }
 module.exports={build,day,instant,deadline,canRefund,overlap,seatsOK,ROLES,DEMO_PASSWORD}

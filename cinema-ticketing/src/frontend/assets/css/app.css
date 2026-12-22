@@ -610,7 +610,8 @@ button.ticket-cta:disabled {
 }
 
 .field input,
-.field select {
+.field select,
+.field textarea {
   width: 100%;
   border: 1px solid var(--line-strong);
   background: rgba(6, 7, 9, 0.72);
@@ -623,8 +624,15 @@ button.ticket-cta:disabled {
   color-scheme: dark;
 }
 
+.field textarea {
+  resize: vertical;
+  min-height: 66px;
+  line-height: 1.5;
+}
+
 .field input:focus,
-.field select:focus {
+.field select:focus,
+.field textarea:focus {
   border-color: var(--lime);
 }
 

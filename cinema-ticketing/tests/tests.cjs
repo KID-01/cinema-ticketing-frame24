@@ -59,6 +59,12 @@ const server=ctx.app.listen(0,'127.0.0.1',async()=>{
  await api('movie',{id:f.id,title:'试映',genre:'剧情',duration:90,director:'课程组',poster:''},admin)
  let pic2=ctx.db.prepare('SELECT poster FROM movies WHERE id=?').get(f.id).poster
  ok(pic1==='/posters/642.png'&&pic2==='','影片封面可新增编辑并校验地址')
+ await api('movie',{id:f.id,title:'试映',genre:'剧情',duration:90,director:'课程组',intro:'第一版简介'},admin)
+ await api('movie',{id:f.id,title:'试映',genre:'剧情',duration:90,director:'课程组',intro:'修改后的简介'},admin)
+ let intro1=ctx.db.prepare('SELECT intro FROM movies WHERE id=?').get(f.id).intro
+ await api('movie',{id:f.id,title:'试映',genre:'剧情',duration:90,director:'课程组'},admin)
+ let intro2=ctx.db.prepare('SELECT intro FROM movies WHERE id=?').get(f.id).intro
+ ok(intro1==='修改后的简介'&&intro2==='修改后的简介','影片简介可新增编辑且未传简介时保留原值')
  await api('cinema',{name:'二号店'},manager,403)
  let c=await api('cinema',{name:'光帧二号店',address:'测试路 2 号'},admin)
  await api('hall',{cinema:c.id,name:'测试厅',capacity:12},manager,403)
@@ -102,6 +108,8 @@ const server=ctx.app.listen(0,'127.0.0.1',async()=>{
  let off=await api('movieStatus',{id:m2.id,status:'已下映'},admin)
  let listed=await api('list',{})
  ok(off.removed===1&&!listed.shows.some(s=>s.movie===m2.id)&&listed.movies.find(m=>m.id===m2.id).status==='已下映','影片下映清理未来无订单场次并隐藏检索')
+ await api('schedule',{movie:m2.id,hall:h.id,price:4200,start:'2026-12-25T10:00'},admin,409)
+ ok(true,'已下映影片禁止新增排片')
  await api('movieStatus',{id:m2.id,status:'在映'},admin)
  let backShow=await api('schedule',{movie:m2.id,hall:h.id,price:4200,start:'2026-12-23T10:00'},admin)
  ok((await api('list',{})).shows.some(s=>s.id===backShow.id),'影片重新上架后恢复排片与检索')
@@ -118,6 +126,18 @@ const server=ctx.app.listen(0,'127.0.0.1',async()=>{
  let afterCd=await api('list',{})
  ok(!afterCd.halls.some(x=>x.id===h3.id)&&!afterCd.cinemas.some(x=>x.id===c3.id),'删除无场次影厅与无影厅影院')
  ok(ctx.db.prepare('PRAGMA integrity_check').get().integrity_check==='ok'&&!ctx.db.prepare('PRAGMA foreign_key_check').all().length,'数据库完整性与外键')
+ const {DatabaseSync}=require('node:sqlite'),fs=require('node:fs'),os=require('node:os'),path=require('node:path')
+ const tmp=path.join(os.tmpdir(),'frame24-lock-'+process.pid+'.sqlite')
+ const lockCtx=build(tmp,()=>instant('2026-12-20T19:30'),pass,'2026-12-21')
+ const lockServer=await new Promise(r=>{const s=lockCtx.app.listen(0,'127.0.0.1',()=>r(s))})
+ const blocker=new DatabaseSync(tmp)
+ blocker.exec('BEGIN IMMEDIATE')
+ const t0=Date.now()
+ const lr=await fetch('http://127.0.0.1:'+lockServer.address().port+'/api/list',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+ const lv=await lr.json(),cost=Date.now()-t0
+ blocker.exec('ROLLBACK');blocker.close();lockServer.close();lockCtx.close()
+ for(const f of [tmp,tmp+'-journal',tmp+'-wal',tmp+'-shm'])try{fs.unlinkSync(f)}catch{}
+ ok(lr.status===200&&Array.isArray(lv.shows)&&lv.shows.length>0&&cost<1500,'只读请求不占用写锁（外部写事务期间仍可检索）')
  console.log(n+' / '+n+' passed')
  }catch(e){console.error(e);process.exitCode=1}finally{server.close();ctx.close()}
 })

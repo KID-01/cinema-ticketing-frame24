@@ -22,7 +22,7 @@ FRAME 24 取意「24 帧/秒」，是一个围绕**影片场次检索、账户�
   - 前端：`src/frontend/` 实现场次四条件综合检索（类型 / 日期 / 票价 / 影厅 + 关键词搜索）、每页 12 部影片的翻页、可视化选座锁座、模拟支付出票、整单退票与票据式订单管理，以及店长排片统计、平台管理员的平台管理工作台；视觉按 `preview/` 风格落地为真实业务页面；
   - 后端：`src/backend/server.cjs` 实现顾客 / 影院店长 / 平台管理员三类角色鉴权、并发原子锁座、5 分钟超时释放、开场前 30 分钟整单退票、排片冲突校验，以及平台管理员的影院 / 影厅 / 影片库 / 全部订单管理接口；
   - 数据库：`database/schema.sql` 定义 14 张表及索引，首次启动自动建库并初始化 **42 部影片**（4 部原创 + 38 部绝区零录像带）和 **20 个场次**；初始在映 12 部，其余 30 部留在影片库中，可由平台管理员继续排片；导入影片导演留空、片长使用 90 分钟演示占位、海报由 `/posters` 静态映射 `database/seed/posters/`；
-  - 测试：`tests/tests.cjs`（34 组规则/HTTP/数据库一致性检查）与 `tests/browser.cjs`（端到端浏览器验收脚本，旧选择器待适配新版界面）；
+  - 测试：`tests/tests.cjs`（37 组规则/HTTP/数据库一致性与只读不占写锁检查）与 `tests/browser.cjs`（端到端浏览器验收脚本，覆盖顾客注册、四条件检索、选座支付退票与店长排片流程）；
   - 文档：`docs/验证版说明.md`、`docs/TASKS.md`；课程设计报告与报告配图（图 1-1 至图 6-4 PNG/SVG）已移至私有仓库。
 - **初版单页外观预览 v0.1**（保留于 `cinema-ticketing/preview/index.html`）：作为初期视觉概念参考，不改动；真实业务页面已按其设计语言落地到 `src/frontend/`。
 
@@ -33,7 +33,7 @@ FRAME 24 取意「24 帧/秒」，是一个围绕**影片场次检索、账户�
 - **前端页面**：按 `preview/` 视觉风格实现真实业务页面，包含 Hero、跑马灯、四条件检索（类型 / 日期 / 票价 / 影厅 + 关键词搜索）、每页 12 部影片翻页、真实座位图与票据、订单支付 / 退票倒计时、登录注册弹窗和角色后台；
 - **影片详情与背景音乐**：影片卡片只展示最早一场排片并附省略号，点击卡片任意空白区域 / 海报 / 片名 / 省略号或选座区「影片详情」可打开详情弹窗（场次与购票按钮仍保持原有快捷操作），查看 `intro` 简介并按影院、时间筛选该片全部场次；左下角音乐图标可播放 / 暂停背景音乐（音量 75%）；
 - **影片与排片**：影片库共 42 部（4 部原创 + 38 部绝区零录像带），初始只在售 12 部 / 20 个场次，其余留在影片库供管理员排片；跑马灯无缝循环、排片日期时间下拉、Hero 可售余票统计、背景底图等细节已完成优化；
-- **测试**：后端自动化测试覆盖 34 项规则 / 接口 / 数据库检查；`preview/` 保留为初期视觉参考，不参与运行。
+- **测试**：后端自动化测试覆盖 37 项规则 / 接口 / 数据库检查；`preview/` 保留为初期视觉参考，不参与运行。
 
 ## 本地运行与测试
 
@@ -42,7 +42,7 @@ FRAME 24 取意「24 帧/秒」，是一个围绕**影片场次检索、账户�
 ```bash
 npm install   # 如本地已有 node_modules 可跳过
 npm start     # 启动服务，浏览器访问 http://127.0.0.1:3024
-npm test      # 运行 34 组规则、接口与数据库一致性测试
+npm test      # 运行 37 组规则、接口与数据库一致性测试
 ```
 
 > 详细运行说明与浏览器端测试方法请参见 [验证版说明](cinema-ticketing/docs/验证版说明.md)。
@@ -112,7 +112,7 @@ cinema-ticketing/preview/index.html
   - `cinema-ticketing/preview/assets/css/base.css`、`sections.css`：初版视觉概念参考，保持不动；
   - `cinema-ticketing/src/frontend/assets/css/base.css`、`sections.css`：以 preview 为基础落地到真实页面；
   - `cinema-ticketing/src/frontend/assets/css/app.css`：筛选控件、场次选择、票据订单、登录弹窗、分页、管理后台等交互补充样式。
-- 背景 `cinema-ticketing/src/frontend/assets/zzz-bg.png` 复制自 `preview/assets/zzz-bg.png`，仅用于课程设计学习与风格演示，不作商业用途。
+- 背景 `cinema-ticketing/src/frontend/assets/bg/zzz-bg.png` 复制自 `preview/assets/zzz-bg.png`，仅用于课程设计学习与风格演示，不作商业用途。
 - 38 部导入影片的海报保存在 `cinema-ticketing/database/seed/posters/`，由后端 `/posters` 静态路径直接提供。
 
 ## 目录结构
@@ -139,6 +139,7 @@ cinema-ticketing-frame24/
    │  ├─ frontend/                    # 前端页面、交互脚本与资源
    │  │  ├─ index.html
    │  │  ├─ ui.js
+   │  │  ├─ assets/bg/zzz-bg.png      # 页面背景底图
    │  │  ├─ assets/css/               # 从 preview 落地的样式 + app.css
    │  │  ├─ 1.svg ～ 4.svg            # 原创概念影片海报
    │  └─ backend/                     # Node.js + Express 后端服务

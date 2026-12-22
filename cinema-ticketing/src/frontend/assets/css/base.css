@@ -56,7 +56,7 @@ body {
   pointer-events: none;
   background:
     linear-gradient(180deg, rgba(7, 8, 10, 0.08) 0%, rgba(7, 8, 10, 0.58) 46%, rgba(7, 8, 10, 0.94) 72%, #07080a 100%),
-    url("../zzz-bg.png") center top / cover no-repeat;
+    url("../bg/zzz-bg.png") center top / cover no-repeat;
 }
 
 .bg-glow {
