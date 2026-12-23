@@ -14,10 +14,10 @@ const STAFF=['影院店长','平台管理员']
 const MARQUEE_ITEMS=['NOW SHOWING','在线选座','实时余票','退票无忧','多厅可选','综合检索']
 const THEME_KEY='frame24-theme'
 const THEMES=[
- {id:'neon',name:'霓虹暗夜',en:'NEON NIGHT',desc:'暗夜荧光',colors:['#07080a','#d6ff3f','#ff6a3d']},
- {id:'tiger',name:'虎啸有凤生',en:'TIGER ROAR',desc:'暖阳国潮',colors:['#f7a83c','#e6492c','#3fc3b0']},
- {id:'dream',name:'失梦者奇谭',en:'DREAM TALES',desc:'幻梦霓虹',colors:['#0a0818','#ff63b5','#57dcff']},
- {id:'sunset',name:'新艾利都日落时',en:'SUNSET CITY',desc:'晴空落日',colors:['#58c7ff','#ff8a3c','#ff5646']},
+ {id:'neon',name:'霓虹暗夜',en:'NEON NIGHT',desc:'暗夜荧光',colors:['#07080a','#d6ff3f','#ff6a3d'],bgm:'assets/audio/bgm.mp3'},
+ {id:'tiger',name:'虎啸有凤生',en:'TIGER ROAR',desc:'暖阳国潮',colors:['#f7a83c','#e6492c','#3fc3b0'],bgm:'assets/audio/bgm1.mp3'},
+ {id:'dream',name:'失梦者奇谭',en:'DREAM TALES',desc:'幻梦霓虹',colors:['#0a0818','#ff63b5','#57dcff'],bgm:'assets/audio/bgm2.mp3'},
+ {id:'sunset',name:'新艾利都日落时',en:'SUNSET CITY',desc:'晴空落日',colors:['#58c7ff','#ff8a3c','#ff5646'],bgm:'assets/audio/bgm3.mp3'},
 ]
 const TIME_SLOTS=Array.from({length:30},(_,i)=>{const m=9*60+i*30;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')})
 const PAGE_SIZE=12
@@ -156,6 +156,7 @@ function renderThemeMenu(){
 function applyTheme(id,{persist=true,announce=false}={}){
  const t=THEMES.find(x=>x.id===id)||THEMES[0]
  document.documentElement.dataset.theme=t.id
+ syncThemeBgm(t.id)
  if(persist){try{localStorage.setItem(THEME_KEY,t.id)}catch{}}
  renderThemeMenu()
  if(announce)toast('已切换主题：'+t.name)
@@ -778,6 +779,18 @@ document.addEventListener('keydown',e=>{
  setThemeMenu(false)
 })
 const bgm=$('#bgm')
+let bgmTrack=bgm?bgm.getAttribute('src'):''
+function syncThemeBgm(themeId){
+ if(!bgm)return
+ const t=THEMES.find(x=>x.id===themeId)||THEMES[0]
+ if(t.bgm===bgmTrack)return
+ const wasPlaying=!bgm.paused&&!bgm.ended
+ bgmTrack=t.bgm
+ bgm.setAttribute('src',t.bgm)
+ bgm.load()
+ syncMusicBtn()
+ if(wasPlaying)bgm.play().catch(()=>{})
+}
 function syncMusicBtn(){
  const b=$('#musicToggle');if(!b||!bgm)return
  const on=!bgm.paused&&!bgm.ended
@@ -795,6 +808,6 @@ if(bgm){bgm.volume=0.75;bgm.addEventListener('play',syncMusicBtn);bgm.addEventLi
 setInterval(tickCountdowns,1000)
 
 ;(async()=>{
- buildMarquee();renderNav();renderThemeMenu()
+ buildMarquee();renderNav();renderThemeMenu();syncThemeBgm(currentTheme())
  try{await refreshAll()}catch(err){toast(err.message,true);renderNav();renderOrders();renderAdmin()}
 })()
