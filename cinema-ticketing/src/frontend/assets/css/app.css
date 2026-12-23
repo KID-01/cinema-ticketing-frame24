@@ -123,10 +123,21 @@ button.chip.is-active {
 }
 
 /* ---------- 海报与影片卡片适配 ---------- */
+.hero-poster[data-movie-detail] {
+  cursor: pointer;
+}
+
 .hero-poster img {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.sticker-bottom .s-label {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .movie-poster > img,

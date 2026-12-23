@@ -13,6 +13,7 @@ const PRICE_OPTIONS=[['','全部票价'],['0,3000','¥30 以下'],['3000,5000','
 const STAFF=['影院店长','平台管理员']
 const MARQUEE_ITEMS=['NOW SHOWING','在线选座','实时余票','退票无忧','多厅可选','综合检索']
 const THEME_KEY='frame24-theme'
+const HERO_MOVIE_KEY='frame24-hero-movie'
 const THEMES=[
  {id:'neon',name:'霓虹暗夜',en:'NEON NIGHT',desc:'暗夜荧光',colors:['#07080a','#d6ff3f','#ff6a3d'],bgm:'assets/audio/bgm.mp3'},
  {id:'tiger',name:'虎啸有凤生',en:'TIGER ROAR',desc:'暖阳国潮',colors:['#f7a83c','#e6492c','#3fc3b0'],bgm:'assets/audio/bgm1.mp3'},
@@ -29,7 +30,7 @@ const state={
  currentShow:0,map:[],selection:[],orders:[],schedules:[],allOrders:[],
  scheduleFilters:{q:'',movie:'',cinema:'',hall:'',status:''},
  movieDetail:{id:0,cinema:'',date:''},
- page:1,totalPages:1,clockDelta:0,searchTimer:null,expiring:false,
+ page:1,totalPages:1,clockDelta:0,searchTimer:null,expiring:false,heroMovieId:0,heroShowId:0,
 }
 
 const d8=t=>new Date(t+8*3600000)
@@ -181,23 +182,52 @@ function queueScrollSpy(){if(spyRaf)return;spyRaf=requestAnimationFrame(updateSc
 window.addEventListener('scroll',queueScrollSpy,{passive:true})
 window.addEventListener('resize',queueScrollSpy)
 
+function pickHeroMovie(playing){
+ if(!playing.length){state.heroMovieId=0;return null}
+ let m=playing.find(x=>x.id===state.heroMovieId)
+ if(!m){
+  let lastId=0
+  try{lastId=Number(sessionStorage.getItem(HERO_MOVIE_KEY)||0)}catch{}
+  const pool=playing.length>1?playing.filter(x=>x.id!==lastId):playing
+  m=pool[Math.floor(Math.random()*pool.length)]
+  state.heroMovieId=m.id
+  try{sessionStorage.setItem(HERO_MOVIE_KEY,String(m.id))}catch{}
+ }
+ return m
+}
+
 function renderHero(){
- const {movies,shows,halls}=state.all
- $('#statMovies').textContent=String(movies.filter(m=>shows.some(s=>s.movie===m.id)).length).padStart(2,'0')
+ const {movies,shows,halls,cinemas}=state.all
+ const playing=movies.filter(m=>shows.some(s=>s.movie===m.id))
+ $('#statMovies').textContent=String(playing.length).padStart(2,'0')
  $('#statShows').textContent=String(shows.length).padStart(2,'0')
  $('#statHalls').textContent=String(halls.length).padStart(2,'0')
  $('#statRemaining').textContent=String(shows.reduce((n,s)=>n+s.remaining,0)).padStart(2,'0')
- const next=[...shows].sort((a,b)=>a.start-b.start)[0]
- const box=$('#heroNext')
- if(next){
+ const m=pickHeroMovie(playing)
+ const next=m?shows.filter(s=>s.movie===m.id).sort((a,b)=>a.start-b.start)[0]:null
+ state.heroShowId=next?next.id:0
+ const box=$('#heroNext'),posterBox=$('#heroPoster'),posterImg=$('.hero-poster img')
+ if(m&&next){
+  const label=box.querySelector('.s-label')
+  label.textContent='NEXT SCREENING · '+m.title
+  label.title=m.title
   box.querySelector('.s-main').textContent=dateShort(next.start)+' / '+timeOnly(next.start)
-  box.querySelector('.s-sub').textContent=next.hallName+' · 余票 '+next.remaining
-  const m=movieOf(next.movie)
-  if(m){const known=MOVIE_META[m.id];$('.hero-poster img').src=poster(m);$('.sticker-rating b').textContent=known?known.rating:'NEW';$('.sticker-rating span').textContent=known?'观众评分 ★':'新片上映'}
+  box.querySelector('.s-sub').textContent=(cinemas.length>1&&next.cinemaName?next.cinemaName+' · ':'')+next.hallName+' · 余票 '+next.remaining
+  posterImg.src=poster(m)
+  posterImg.alt='电影《'+m.title+'》海报'
+  if(posterBox){posterBox.dataset.movieDetail=String(m.id);posterBox.title='点击查看《'+m.title+'》详情'}
+  const known=MOVIE_META[m.id]
+  $('.sticker-rating b').textContent=known?known.rating:'NEW'
+  $('.sticker-rating span').textContent=known?'观众评分 ★':'新片上映'
  }else{
+  const label=box.querySelector('.s-label')
+  label.textContent='NEXT SCREENING'
+  label.removeAttribute('title')
   box.querySelector('.s-main').textContent='-- / --:--'
   box.querySelector('.s-sub').textContent='暂无在映场次'
-  $('.hero-poster img').src=DEFAULT_POSTER
+  posterImg.src=DEFAULT_POSTER
+  posterImg.alt='暂无在映影片封面'
+  if(posterBox){delete posterBox.dataset.movieDetail;posterBox.removeAttribute('title')}
   $('.sticker-rating b').textContent='--'
   $('.sticker-rating span').textContent='暂无在映'
  }
@@ -675,6 +705,7 @@ document.addEventListener('click',async e=>{
  if(e.target.id==='passwordModal'){closePassword();return}
  if(e.target.id==='movieModal'){closeMovie();return}
  if(e.target.closest('.side-nav-top')){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});return}
+ if(e.target.closest('#heroBookBtn')&&state.heroShowId){e.preventDefault();try{await selectShow(state.heroShowId)}catch(err){toast(err.message,true)};return}
  const nav=e.target.closest('[data-nav]')
  if(nav)setActiveNav(nav.dataset.nav)
  const mdBtn=e.target.closest('[data-movie-detail]')
