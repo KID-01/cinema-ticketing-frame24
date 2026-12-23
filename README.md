@@ -92,6 +92,30 @@ node scripts/random-orders.cjs --count 8
 
 ## 界面预览
 
+### 实际运行界面截图
+
+以下截图来自 `cinema-ticketing/src/frontend/` 可运行版本（本地启动后截取，数据为系统自动生成的演示种子数据）：
+
+| 默认主题 · 霓虹暗夜 | 虎啸有凤生 |
+| --- | --- |
+| ![霓虹暗夜主题首页](cinema-ticketing/docs/screenshots/theme-neon.png) | ![虎啸有凤生主题首页](cinema-ticketing/docs/screenshots/theme-tiger.png) |
+| **失梦者奇谭** | **新艾利都日落时** |
+| ![失梦者奇谭主题首页](cinema-ticketing/docs/screenshots/theme-dream.png) | ![新艾利都日落时主题首页](cinema-ticketing/docs/screenshots/theme-sunset.png) |
+
+左下角可展开主题菜单切换四套主题（每套主题均绑定专属背景音乐）：
+
+![主题切换菜单](cinema-ticketing/docs/screenshots/theme-menu.png)
+
+影片检索区：按影院、影片类型、放映日期、票价区间、影厅与关键词综合筛选场次：
+
+![影片检索](cinema-ticketing/docs/screenshots/movies.png)
+
+选座购票区：可视化座位图与票据式订单摘要（截图为「虎啸有凤生」主题）：
+
+![选座购票](cinema-ticketing/docs/screenshots/booking.png)
+
+### 初版静态预览 v0.1
+
 直接用浏览器打开以下文件即可查看，无需安装依赖或启动服务：
 
 ```
@@ -132,9 +156,10 @@ cinema-ticketing-frame24/
    │     ├─ css/base.css
    │     ├─ css/sections.css
    │     └─ zzz-bg.png
-   ├─ docs/                           # 验证版说明与分工文档（报告与配图在私有仓库）
+   ├─ docs/                           # 验证版说明、分工文档与界面截图（报告与配图在私有仓库）
    │  ├─ TASKS.md
-   │  └─ 验证版说明.md
+   │  ├─ 验证版说明.md
+   │  └─ screenshots/                 # README 展示的网页截图
    ├─ src/
    │  ├─ frontend/                    # 前端页面、交互脚本与资源
    │  │  ├─ index.html
